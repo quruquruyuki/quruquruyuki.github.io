@@ -11,16 +11,18 @@
 // アプリを足したり名前を変えたりしたら、ここにも足す（キーは小文字）。
 var MAP = {
   // 2026-12-25 の名前変更（前のリポジトリ名 → 今のリポジトリ名）
-  "app-settings": "Orbix", "minutes": "Logora", "quick-note": "Jotion", "mr-schedule": "MRoute",
+  "app-settings": "Orbix", "minutes": "Minutes", "quick-note": "Jotion", "mr-schedule": "MRoute",
   "talk-coach": "Sidekix", "tmr-toolbox": "MRkit", "study": "Lerno", "eikaiwa": "Lingrow",
   "book-clip": "Booklip", "suikou": "Drafinal", "contract-check": "Finelens", "diary": "Pastalk",
   "workout-log": "Gritlog", "sake-wine-log": "Brewdex", "nomikai": "Tipsee", "stock-trader": "Bullsight",
   "copipe": "Clipchain", "stash": "Mindcache", "pdf-app": "PDFolio",
   "wakeup-timer": "Wakelap", "photo-toolbox": "Lenskit", "kampo-kurabe": "Kampare",
-  "mindmap-voice": "Speaktree", "bunken": "Pubsevier", "money-flow": "Homeflow"
+  "mindmap-voice": "Speaktree", "bunken": "Pubsevier", "money-flow": "Homeflow",
+  // 2026-12-25 夜：議事録は Logora から Minutes に戻した
+  "logora": "Minutes"
 };
 // 今の名前（大文字・小文字の打ち間違いを直す）
-["Orbix","Logora","Jotion","MRoute","Sidekix","MRkit","Lerno","Lingrow","Booklip","Drafinal","Finelens",
+["Orbix","Minutes","Jotion","MRoute","Sidekix","MRkit","Lerno","Lingrow","Booklip","Drafinal","Finelens",
  "Pastalk","Gritlog","Brewdex","Tipsee","Bullsight","Clipchain","Mindcache","PDFolio","Okuru","House-builder",
  "Payscope","Wakelap","Lenskit","Kampare","Speaktree","Pubsevier","Re-mind","Homeflow"
 ].forEach(function (n) { MAP[n.toLowerCase()] = n; });
