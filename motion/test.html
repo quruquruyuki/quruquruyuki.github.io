@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>motion 自己テスト</title>
+<link rel="stylesheet" href="motion.css">
+<style>
+  body { font: 14px/1.5 -apple-system, sans-serif; margin: 0; padding: 12px; }
+  .hidden { display: none !important; }
+  #out div.ok { color: #2f9e6b; } #out div.ng { color: #e03e3e; font-weight: 700; }
+  dialog { margin: auto auto 0; width: 100%; border: none; padding: 20px; }
+  #toast { position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%); margin: 0; inset-inline-end: auto; top: auto; background: #333; color: #fff; padding: 8px; border: none; }
+  .own { transition: opacity .3s; }
+  nav { display: flex; } nav button.on { font-weight: 700; }
+</style>
+</head>
+<body>
+<h3>motion 自己テスト</h3>
+<div id="out">実行中…</div>
+<div id="area" style="margin-top:20px">
+  <section id="view" class="hidden" style="height:200px">画面</section>
+  <div id="list"></div>
+  <p id="num">5</p>
+  <nav id="tabs"><button class="on">A<span>a</span></button><button>B<span>b</span></button><button>C<span>c</span></button></nav>
+  <p id="load"></p>
+  <input type="checkbox" id="cb">
+  <form id="f"><input id="req" required></form>
+  <button id="bz" class="primary">保存</button>
+  <button id="like" aria-pressed="false">♡ 1</button>
+  <details id="det"><summary id="sum">開く</summary><p>中身</p></details>
+  <div id="own" class="own hidden">自前の動き</div>
+  <input id="err">
+</div>
+<dialog id="dlg"><p>シート</p></dialog>
+<div id="toast" popover="manual">トースト</div>
+<script src="motion.js"></script>
+<script>
+const log = [];
+const calls = new Map();
+const orig = Element.prototype.animate;
+Element.prototype.animate = function (kf, o) { calls.set(this, (calls.get(this) || 0) + 1); this._kf = kf; return orig.call(this, kf, o); };
+const $ = id => document.getElementById(id);
+const tick = (ms = 60) => new Promise(r => setTimeout(r, ms));
+const did = el => (calls.get(el) || 0) > 0;
+const reset = () => calls.clear();
+function ok(name, cond, extra = "") { log.push(`<div class="${cond ? "ok" : "ng"}">${cond ? "OK" : "NG"} ${name} ${extra}</div>`); }
+(async () => {
+  await tick(200);
+  reset(); $("view").classList.remove("hidden"); await tick(); ok("画面の切り替え（hiddenを外す）", did($("view")));
+  reset(); $("list").innerHTML = "<div>1</div><div>2</div><div>3</div><div>4</div>"; await tick(); ok("一覧が順に出る", [...$("list").children].every(did));
+  reset(); $("list").innerHTML = "<div>1</div><div>2</div><div>3</div><div>4</div>"; await tick(700); ok("同じ一覧の描き直しでは動かない", ![...$("list").children].some(did));
+  reset(); const r = document.createElement("div"); r.textContent = "5"; $("list").appendChild(r); await tick(); ok("1行足すとふわっと", did(r));
+  reset(); $("num").textContent = "6"; await tick(); ok("数字が変わると回る", did($("num")));
+  reset(); const bs = $("tabs").children; bs[0].classList.remove("on"); bs[1].classList.add("on"); await tick(); ok("タブの印が滑る", !!document.querySelector(".m-tabbar-ghost") && did(bs[1].querySelector("span")));
+  $("load").textContent = "読み込んでいます…"; await tick(); ok("読み込み中の文字が光る", $("load").classList.contains("m-shimmer-text"));
+  $("load").textContent = "読み込みました"; await tick(); ok("終わったら光が消える", !$("load").classList.contains("m-shimmer-text"));
+  reset(); $("dlg").showModal(); await tick(); ok("ダイアログ（下からのシート）", did($("dlg")), JSON.stringify($("dlg")._kf?.[0] || {}));
+  $("dlg").close();
+  reset(); try { $("toast").showPopover(); } catch (e) {} await tick(120); ok("popoverのトースト（位置を壊さない）", did($("toast")) && !("transform" in ($("toast")._kf?.[0] || {})), JSON.stringify($("toast")._kf?.[0] || {}));
+  try { $("toast").hidePopover(); } catch {}
+  reset(); $("cb").click(); await tick(); ok("チェックボックスが弾む", did($("cb")));
+  $("req").reportValidity(); $("f").checkValidity(); await tick(); ok("必須の欄が揺れる", $("req").classList.contains("m-shake"));
+  const b = Motion.busy($("bz")); await tick(); ok("保存中の回る印", $("bz").classList.contains("m-busy")); b.done(); await tick(); ok("チェックに変わる", $("bz").classList.contains("m-done") && !!$("bz").querySelector(".m-btn-icon"));
+  $("like").addEventListener("click", e => { e.currentTarget.setAttribute("aria-pressed", "true"); e.currentTarget.textContent = "♥ 2"; });
+  $("like").click(); await tick(150); ok("いいねで粒が散る", !!document.querySelector(".m-burst"));
+  reset(); $("sum").click(); await tick(); ok("折り畳みが滑らか", did($("det")) && $("det").open);
+  reset(); $("own").classList.remove("hidden"); await tick(); ok("自前の動きがある所には手を出さない", !did($("own")));
+  $("err").classList.add("error"); await tick(); ok("エラーの印がついた欄が揺れる", $("err").classList.contains("m-shake"));
+  ok("Motion の部品", ["toast","busy","shake","pop","skeleton","rise","enter","bump","roll","countUp","badges","burst","confetti","check","thinking","typewriter","copied","wave","dropzone","ring","longPress","swipeRow","pullToRefresh"].every(k => typeof Motion[k] === "function"));
+  let err = null; try { Motion.toast("テスト"); Motion.confetti(); Motion.check(document.createElement("div")); await Motion.typewriter(document.createElement("p"), "あいう", { cps: 200 }); } catch (e) { err = e; }
+  ok("部品を呼んでも落ちない", !err, err ? err.message : "");
+  $("out").innerHTML = log.join("") + `<div>reduce=${Motion.reduce}</div>`;
+})().catch(e => { $("out").innerHTML = log.join("") + `<div class="ng">例外: ${e.message}</div>`; });
+window.addEventListener("error", e => { document.body.insertAdjacentHTML("afterbegin", `<div class="ng" style="color:red">エラー: ${e.message}</div>`); });
+</script>
+</body>
+</html>
