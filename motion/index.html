@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>動きの見本</title>
-<link rel="stylesheet" href="motion.css?v=13">
+<link rel="stylesheet" href="motion.css?v=14">
 <style>
   :root { --bg:#fff; --soft:#f7f6f3; --ink:#37352f; --sub:#787774; --line:#e9e9e7; --blue:#2383e2; }
   html[data-theme="dark"] { --bg:#191919; --soft:#252525; --ink:#e0dfdc; --sub:#9b9a97; --line:#2f2f2f; --blue:#2f80d0; color-scheme:dark; }
@@ -23,6 +23,12 @@
   button { font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:9px 14px; min-height:42px; }
   button.primary { background:var(--blue); color:#fff; border-color:transparent; }
   .card button:disabled { opacity:.45; }
+  .r2 { position:relative; height:36px; margin:0 12px; touch-action:none; cursor:pointer; }
+  .r2 .tr, .r2 .fill { position:absolute; top:16px; height:4px; border-radius:4px; }
+  .r2 .tr { left:0; right:0; background:rgba(128,128,128,.25); }
+  .r2 .fill { background:var(--blue); }
+  .r2 .k { position:absolute; top:6px; width:24px; height:24px; margin-left:-12px; border-radius:50%; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.3); transition:scale 220ms var(--m-spring); outline:none; }
+  .r2 .k.on, .r2 .k:focus-visible { scale:1.25; }
   button.ic { width:46px; height:46px; padding:0; display:inline-grid; place-items:center; }
   input, textarea { width:100%; font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:9px 10px; }
   .tabs { display:flex; background:var(--bg); border-radius:10px; padding:3px; gap:2px; }
@@ -88,8 +94,8 @@
 <dialog id="perm"><div class="db"><div style="font-size:40px">🔔</div><b>通知を送ってもいいですか？</b><p class="note">「やった？」と聞くときだけ、2週間に1回くらい送ります。広告は送りません。</p><button class="primary" style="width:100%;margin-top:12px" onclick="this.closest('dialog').close(); Motion.toast('（見本）ここでスマホの許可が出ます', { type: 'info' })">許可する</button><button style="width:100%;margin-top:8px" onclick="this.closest('dialog').close()">あとで</button></div></dialog>
 <div id="full" class="full hidden"><div class="row"><input placeholder="何でも探す" style="flex:1"><button onclick="document.getElementById('full').classList.add('hidden')">閉じる</button></div><p class="note">最近の検索：白いシャツ・冬の靴</p></div>
 
-<script src="motion.js?v=13"></script>
-<script src="catalog.js?v=13"></script>
+<script src="motion.js?v=14"></script>
+<script src="catalog.js?v=14"></script>
 <script>
 (async () => {
   const $ = id => document.getElementById(id), C = window.MOTION_CATALOG;

@@ -186,8 +186,20 @@ window.MOTION_CATALOG = (() => {
     run: (el, q) => el.querySelectorAll(".k").forEach(k => k.onchange = () => { q(".n").textContent = [...el.querySelectorAll(".k")].reduce((a, x) => a + (x.checked ? +x.dataset.n : 0), 0); }) });
   add("画面を切り替える時", "zeroHint", "0件のときに提案がふわっと出る", { auto: true, src: "検索16選（0件の時の提案）", html: `<div style="flex:1"><button>青いぼうし で探す</button><div class="z"></div></div>`,
     run: (el, q) => { q("button").onclick = () => { q(".z").innerHTML = `<p style="margin:8px 0 4px;font-weight:700">0件でした</p><p class="note" style="margin:0 0 8px">条件を1つ外すと12件</p><div class="row"><button>ぼうし</button><button>青い小物</button></div>`; }; } });
-  add("入力する時", "range2", "つまみ2つで上と下を決める（価格の幅）", { src: "検索16選（価格の幅で絞る）", html: `<div style="flex:1"><div class="r2" style="position:relative;height:30px"><input type="range" min="0" max="10000" step="500" value="1000" class="lo" style="position:absolute;inset:0;pointer-events:none;background:none"><input type="range" min="0" max="10000" step="500" value="5000" class="hi" style="position:absolute;inset:0;pointer-events:none;background:none"></div><p style="margin:6px 0 0;font-weight:700"><span class="a">1,000</span>〜<span class="b">5,000</span>円</p></div>`,
-    run: (el, q) => { const lo = q(".lo"), hi = q(".hi"); [lo, hi].forEach(i => { i.style.pointerEvents = "auto"; i.oninput = () => { if (+lo.value > +hi.value - 500) (i === lo ? lo.value = +hi.value - 500 : hi.value = +lo.value + 500); q(".a").textContent = (+lo.value).toLocaleString(); q(".b").textContent = (+hi.value).toLocaleString(); }; }); } });
+  add("入力する時", "range2", "つまみ2つで上と下を決める（価格の幅）", { src: "検索16選（価格の幅で絞る）", html: `<div style="flex:1"><div class="r2"><i class="tr"></i><i class="fill"></i><b class="k lo" role="slider" tabindex="0" aria-label="下限"></b><b class="k hi" role="slider" tabindex="0" aria-label="上限"></b></div><p style="margin:6px 0 0;font-weight:700"><span class="a">1,000</span>〜<span class="b">5,000</span>円</p></div>`,
+    run: (el, q) => {
+      const box = q(".r2"), fill = q(".fill"), K = { lo: q(".lo"), hi: q(".hi") }, MAX = 10000, STEP = 500, GAP = 500, v = { lo: 1000, hi: 5000 };
+      const draw = () => { const p = x => x / MAX * 100 + "%"; K.lo.style.left = p(v.lo); K.hi.style.left = p(v.hi); fill.style.left = p(v.lo); fill.style.width = (v.hi - v.lo) / MAX * 100 + "%"; q(".a").textContent = v.lo.toLocaleString(); q(".b").textContent = v.hi.toLocaleString(); K.lo.setAttribute("aria-valuenow", v.lo); K.hi.setAttribute("aria-valuenow", v.hi); };
+      const set = (w, x) => { x = Math.round(Math.min(MAX, Math.max(0, x)) / STEP) * STEP; x = w === "lo" ? Math.min(x, v.hi - GAP) : Math.max(x, v.lo + GAP); if (x !== v[w]) { v[w] = x; draw(); } };
+      const at = e => { const r = box.getBoundingClientRect(); return (e.clientX - r.left) / r.width * MAX; };
+      let w = null;
+      box.addEventListener("pointerdown", e => { const x = at(e); w = Math.abs(x - v.lo) <= Math.abs(x - v.hi) ? "lo" : "hi"; if (x < v.lo) w = "lo"; if (x > v.hi) w = "hi"; box.setPointerCapture(e.pointerId); K[w].classList.add("on"); K[w].focus({ preventScroll: true }); set(w, x); e.preventDefault(); });
+      box.addEventListener("pointermove", e => { if (w) set(w, at(e)); });
+      const up = () => { if (w) K[w].classList.remove("on"); w = null; };
+      box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up);
+      Object.entries(K).forEach(([n, k]) => k.addEventListener("keydown", e => { const d = { ArrowRight: STEP, ArrowUp: STEP, ArrowLeft: -STEP, ArrowDown: -STEP }[e.key]; if (d) { set(n, v[n] + d); e.preventDefault(); } }));
+      draw();
+    } });
   add("知らせる時", "savedSearch", "保存した条件に新着の数がつく", { auto: true, src: "検索16選（条件の保存）", html: `<div class="tile row" style="flex:1;justify-content:space-between">渋谷 2部屋<span class="pill-n badge hidden" style="position:static;background:var(--blue)">新着3件</span></div><button>新着が来たら</button>`,
     run: (el, q) => { q("button").onclick = () => q(".pill-n").classList.remove("hidden"); } });
   add("知らせる時", "quickReply", "通知が広がって、その場で返信", { src: "通知16選（その場で返信）", html: `<div class="tile qr" style="flex:1;cursor:pointer"><b>田中さん</b><div>7時でいい？</div><div class="more hidden" style="margin-top:8px"><div class="row"><input placeholder="返信" style="flex:1"><button class="primary">送る</button></div></div></div>`,
