@@ -503,7 +503,7 @@
     const now = performance.now(); recentText.push({ t: now, s: str });
     while (recentText.length > 40 || (recentText[0] && now - recentText[0].t > 30000)) recentText.shift();
   }
-  const OK_TEXT = /(しました|できました|完了しました|^完了|[✓✔]\s*$|^[✓✔])/;
+  const OK_TEXT = /(ました|^完了|[✓✔]\s*$|^[✓✔])/;
   const NG_TEXT = /(できませんでした|失敗|エラー|ませんでした|いけません|ないため|違います|足りません)/;
   async function flashResult(btn, ok) {
     if (off() || !btn.isConnected || btn.offsetWidth < 44 || /m-busy|m-done|m-fail/.test(btn.className)) return;
