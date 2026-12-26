@@ -488,9 +488,23 @@
     if (!isEl(el) || skip(el) || el.children.length > 1) return;
     const t = (el.textContent || "").trim();
     const on = isLoadingText(t);
-    if (el.tagName === "BUTTON") { el.classList.toggle("m-auto-busy", on && el.disabled); return; }
+    if (el.tagName === "BUTTON") { el.classList.toggle("m-auto-busy", on && el.disabled); if (on) el.classList.remove("m-wait"); return; }
     if (on && !el.classList.contains("m-shimmer-text")) { try { el.style.setProperty("--m-c", cs(el).color); } catch {} el.classList.add("m-shimmer-text"); }
     else if (!on && el.classList.contains("m-shimmer-text")) el.classList.remove("m-shimmer-text");
+  }
+  // 押したボタンが、そのまま待ち状態（押せない状態）になったら中で円を回す。押せるように戻ったら消す
+  let lastTap = null, lastTapAt = 0;
+  document.addEventListener("click", e => { const b = e.target?.closest?.("button"); if (b) { lastTap = b; lastTapAt = performance.now(); } }, true);
+  function autoWait(btn) {
+    if (!btn.disabled) { clearTimeout(btn._mw); btn.classList.remove("m-wait"); return; }
+    if (btn !== lastTap || performance.now() - lastTapAt > 800 || off() || skip(btn) || btn.offsetWidth < 44) return;
+    clearTimeout(btn._mw);
+    btn._mw = setTimeout(() => {
+      if (!btn.disabled || !btn.isConnected || /m-busy|m-done|m-fail|m-auto-busy/.test(btn.className)) return;
+      try { btn.style.setProperty("--m-c", cs(btn).color); } catch {}
+      btn.classList.add("m-wait");
+      btn._mw = setTimeout(() => btn.classList.remove("m-wait"), 20000);
+    }, 250);
   }
   // 足された中身から「…中」「…しています」の文字だけを探す（数が多くても軽いように文字だけを見る）
   function scanLoading(root) {
@@ -639,7 +653,7 @@
           if (BADGE.test(nv) && !BADGE.test(ov)) badgePop(t);
           if (/^BUTTON$/.test(t.tagName)) markLoading(t);
         }
-        if (a === "disabled" && t.tagName === "BUTTON") markLoading(t);
+        if (a === "disabled" && t.tagName === "BUTTON") { markLoading(t); autoWait(t); }
       } else if (m.type === "childList") {
         const p = t;
         const parentEl = isEl(p) ? p : p.parentElement;

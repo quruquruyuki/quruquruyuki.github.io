@@ -64,9 +64,9 @@ html:not([data-motion="off"]) :is(button, [role="button"], a.btn, a.button, a.op
   background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: m-shimmer 1.6s linear infinite reverse; }
 
 /* 07 プログレスバー・08 スピナー→チェック（ボタンの中） */
-button.m-busy, button.m-done, button.m-fail { position: relative; color: transparent !important; -webkit-text-fill-color: transparent; pointer-events: none; opacity: 1 !important; }
-button.m-busy > *, button.m-done > *:not(.m-btn-icon), button.m-fail > *:not(.m-btn-icon) { visibility: hidden; }
-button.m-busy::after { content: ""; position: absolute; inset: 0; margin: auto; width: 16px; height: 16px; border-radius: 50%;
+button.m-busy, button.m-wait, button.m-done, button.m-fail { position: relative; color: transparent !important; -webkit-text-fill-color: transparent; pointer-events: none; opacity: 1 !important; }
+button.m-busy > *, button.m-wait > *, button.m-done > *:not(.m-btn-icon), button.m-fail > *:not(.m-btn-icon) { visibility: hidden; }
+button.m-busy::after, button.m-wait::after { content: ""; position: absolute; inset: 0; margin: auto; width: 16px; height: 16px; border-radius: 50%;
   border: 2px solid color-mix(in srgb, var(--m-c, #fff) 28%, transparent); border-top-color: var(--m-c, #fff); animation: m-spin 700ms linear infinite; }
 @keyframes m-spin { to { transform: rotate(360deg); } }
 button.m-done { background: var(--m-ok) !important; border-color: var(--m-ok) !important; transition: background-color 200ms; }
@@ -485,7 +485,7 @@ mark.m-mark { color: inherit; background: linear-gradient(transparent 55%, color
   :is([class^="m-"], [class*=" m-"]), :is([class^="m-"], [class*=" m-"])::before, :is([class^="m-"], [class*=" m-"])::after, :is([class^="m-"], [class*=" m-"]) * { animation-duration: 1ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; }
   :is(button, [role="button"], a, summary):active { scale: none !important; }
   html.m-theme, html.m-theme * { transition: none !important; }
-  button.m-busy::after, .m-ptr.spin svg, .m-skel, .m-dots i { animation: none !important; }
+  button.m-busy::after, button.m-wait::after, .m-ptr.spin svg, .m-skel, .m-dots i { animation: none !important; }
   .m-shimmer-text { animation: none !important; -webkit-text-fill-color: currentColor; background: none; }
 }
 html[data-motion="off"] .m-shimmer-text { animation: none; -webkit-text-fill-color: currentColor; background: none; }
