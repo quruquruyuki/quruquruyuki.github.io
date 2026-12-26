@@ -33,7 +33,13 @@
   ],
   "loaded": [
     "Orbix",
-    "Re-mind"
+    "Re-mind",
+    "Minutes",
+    "Jotion",
+    "MRoute",
+    "Sidekix",
+    "MRkit",
+    "Lerno"
   ],
   "uses": {
     "busy": [
