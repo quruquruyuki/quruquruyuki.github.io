@@ -35,7 +35,7 @@
 </div>
 <dialog id="dlg"><p>シート</p></dialog>
 <div id="toast" popover="manual">トースト</div>
-<script src="motion.js"></script>
+<script>document.write(`<script src="motion.js?t=${Date.now()}"><\/script>`)</script>
 <script>
 const log = [];
 const calls = new Map();
