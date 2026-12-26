@@ -106,7 +106,9 @@
   }
   $("cards").innerHTML = html;
   $("count").textContent = `${C.length}個`;
-  document.querySelectorAll("#cards .card").forEach((el, i) => { try { C[i].run?.(el, s => el.querySelector(s)); } catch (e) { console.warn(C[i].id, e); } });
+  const errs = [];
+  document.querySelectorAll("#cards .card").forEach((el, i) => { try { C[i].run?.(el, s => el.querySelector(s)); } catch (e) { errs.push(C[i].id + ": " + e.message); console.warn(C[i].id, e); } });
+  if (location.search.includes("debug")) { const ids = C.map(c => c.id), dup = ids.filter((x, i) => ids.indexOf(x) !== i); document.querySelector("main").insertAdjacentHTML("afterbegin", `<pre id="dbg" style="white-space:pre-wrap;font-size:12px">cards=${C.length} errs=${errs.length} dup=${dup.join(",")}\n${errs.join("\n")}</pre>`); }
   // しぼり込み
   let f = "all", app = "";
   A.apps.forEach(a => $("appSel").insertAdjacentHTML("beforeend", `<option>${esc(a)}</option>`));
