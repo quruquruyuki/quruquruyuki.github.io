@@ -55,208 +55,72 @@
   .hero { height:150px; border-radius:12px; overflow:hidden; position:relative; display:grid; place-items:center; font-weight:700; }
   .hero .bgimg { position:absolute; inset:-30% 0; background:linear-gradient(160deg,#9bc5ff,#c8a8ff 50%,#ffcf9b); }
   .hero span { position:relative; color:#fff; font-size:20px; text-shadow:0 2px 10px rgba(0,0,0,.25); }
+  .card .row.demo { min-height:46px; }
+  .card .meta { display:flex; flex-wrap:wrap; gap:4px 6px; align-items:center; margin-top:10px; font-size:12px; color:var(--sub); }
+  .tag { display:inline-block; border-radius:4px; padding:1px 6px; background:var(--bg); border:1px solid var(--line); font-size:11px; line-height:1.6; white-space:nowrap; }
+  .tag.auto { background:#dbeddb; color:#1c3829; border-color:transparent; }
+  .tag.use { background:#d3e5ef; color:#183b56; border-color:transparent; }
+  .tag.none { background:#fdecc8; color:#402c1b; border-color:transparent; }
+  html[data-theme="dark"] .tag.auto { background:#2b593f; color:#d7eee0; } html[data-theme="dark"] .tag.use { background:#28456c; color:#d5e4f7; } html[data-theme="dark"] .tag.none { background:#5c4420; color:#f6e3c0; }
+  .bar { position:sticky; top:58px; z-index:4; background:var(--bg); padding:8px 0; display:flex; gap:8px; align-items:center; }
+  .bar select { font:inherit; color:inherit; background:var(--soft); border:none; border-radius:8px; padding:8px 10px; flex:1; min-width:0; }
+  .face { width:90px; height:90px; border-radius:18px; background:var(--bg); display:grid; place-items:center; font-size:40px; }
+  .card.dim { opacity:.4; }
   .logo { background:var(--bg); border-radius:8px; padding:6px 14px; font-weight:700; color:var(--sub); white-space:nowrap; }
 </style>
 </head>
 <body>
-<header>動きの見本 <small id="count"></small><button class="ic" id="themeBtn" aria-label="ダークモード"><span id="themeIc"></span></button></header>
+<header><b>動きの見本</b> <small id="count"></small><button class="ic" id="themeBtn" aria-label="ダークモード"><span id="themeIc"></span></button></header>
 <main>
-  <p class="note">押して試せます。番号つきの動きは、どれも全アプリで使える部品です。</p>
-
-  <h2>押した時</h2>
-  <div class="card"><b>ボタンが沈む</b><div class="row"><button class="primary">保存する</button><button>メニュー</button></div></div>
-  <div class="card"><b>押したところから波紋</b><div class="row"><button class="primary" style="padding:14px 40px">ここを押す</button></div></div>
-  <div class="card"><b>いいねで粒が散る</b><div class="row"><button id="like" aria-pressed="false">♡ 12</button></div></div>
-  <div class="card"><b>トグルのつまみが滑る</b><div class="row"><button class="sw" id="sw" aria-label="通知"></button><span>通知</span></div></div>
-  <div class="card"><b>長押しで円が一周したら削除</b><div class="row"><button id="hold">🗑 長押しで消す</button></div></div>
-  <div class="card"><b>スワイプで確定（誤操作を防ぐ）</b><div id="slide"></div></div>
-  <div class="card"><b>送信で紙飛行機が飛ぶ</b><div class="row"><button class="primary" id="send"><span id="sendIc"></span> 送信</button></div></div>
-  <div class="card"><b>押したら「✓ 完了」に変わる</b><div class="row"><button class="primary" id="pay">¥1,200 を払う（見本）</button></div></div>
-  <div class="card"><b>シャッターと画面が光る</b><div class="row"><button class="ic" id="shutter" style="width:60px;height:60px;border-radius:50%"><span id="shutIc"></span></button></div></div>
-  <div class="card"><b>カートに飛んで入る</b><div class="row"><button id="addCart">🍎 入れる</button><span class="badgewrap" id="cartWrap"><span id="cartIc"></span><span class="badge hidden" id="cartN">0</span></span></div></div>
-  <div class="card"><b>押すと浮くカード</b><div class="tile m-lift">カードを押してみる</div></div>
-  <div class="card"><b>光が走るボタン（シャイン）</b><div class="row"><button class="primary m-shine">無料で試す</button></div></div>
-
-  <h2>アイコンの動き</h2>
-  <div class="card"><b>メニュー → ×・再生 ↔ 一時停止・ベル・ごみ箱・鍵</b><div class="row" id="icons1"></div></div>
-  <div class="card"><b>保存・ダウンロード・更新・太陽 ↔ 月・ピン</b><div class="row" id="icons2"></div></div>
-  <div class="card"><b>音量・Wi-Fi・充電・開く▼・★・＋ → ×・コピー</b><div class="row" id="icons3"></div></div>
-  <div class="card"><b>オンラインの点</b><div class="row"><span class="m-online"></span><span>話せます</span></div></div>
-
-  <h2>待たせる時</h2>
-  <div class="card"><b>スケルトン → 一覧が順に出る</b><button id="skelBtn">読み込んでみる</button><div id="skel" class="list"></div></div>
-  <div class="card"><b>回る円がチェックに・失敗は×と揺れ</b><div class="row"><button class="primary" id="busyOk">保存</button><button id="busyNg">失敗する例</button></div></div>
-  <div class="card"><b>丸く縮んでくるくる</b><div class="row"><button class="primary" id="shrink" style="min-width:160px">ログイン</button></div></div>
-  <div class="card"><b>進み具合の棒と輪・終わりが見えない棒</b><div class="m-progress" style="margin:4px 0 10px"><i id="bar"></i></div><div class="m-progress indeterminate" style="margin:0 0 10px"><i></i></div><div class="row"><span id="ring"></span><button id="prog">進める</button></div></div>
-  <div class="card"><b>「読み込み中…」の文字が光る</b><p style="margin:0">NotionのBook Listを読み込んでいます…</p></div>
-  <div class="card"><b>画像がぼかしからくっきり</b><button id="imgBtn">画像を読む</button><div id="imgBox" style="margin-top:8px"></div></div>
-  <div class="card"><b>考え中の3つの点</b><div id="dots"></div></div>
-  <div class="card"><b>顔認証のスキャン</b><div class="row"><div id="face" style="width:90px;height:90px;border-radius:18px;background:var(--bg);display:grid;place-items:center;font-size:40px">🙂</div><button id="scanBtn">読み取る</button></div></div>
-  <div class="card"><b>動く配達状況</b><div id="track"></div><button id="trackBtn" style="margin-top:8px">進める</button></div>
-  <div class="card"><b>自動保存の表示</b><textarea id="auto" rows="2" placeholder="書くと自動で保存（見本）"></textarea><div style="margin-top:6px"><span id="autoTxt"></span></div></div>
-
-  <h2>知らせる時</h2>
-  <div class="card"><b>トースト（下から・上から・失敗）</b><div class="row"><button id="t1">保存したら</button><button id="t3">上から出る札</button><button id="t2">失敗したら</button></div></div>
-  <div class="card"><b>お知らせの帯</b><button id="noticeBtn">帯を出す</button></div>
-  <div class="card"><b>バッジがぽんと出る</b><div class="row"><span class="badgewrap">🔔<span class="badge hidden" id="bdg">3</span></span><button id="bdgBtn">新着を出す</button></div></div>
-  <div class="card"><b>間違えた欄が揺れる</b><form id="f" class="row" novalidate><input type="email" id="mail" placeholder="メール" required style="flex:1"><button>送る</button></form></div>
-  <div class="card"><b>チェックの線描き</b><div class="row"><span id="chk"></span><button id="chkBtn">完了</button></div></div>
-  <div class="card"><b>はじめての達成で紙吹雪</b><button id="conf">達成した！</button></div>
-  <div class="card"><b>重なった通知のまとめ（押すと開く）</b><div id="stack"><div class="tile">田中さん 写真が3件</div><div class="tile">田中さん「7時でいい？」</div><div class="tile">田中さん「了解です」</div></div></div>
-  <div class="card"><b>まとめて既読</b><div class="list" id="unread"><div><span class="m-unread"></span> 荷物が出ました</div><div><span class="m-unread"></span> 返信が届いた</div><div><span class="m-unread"></span> 予定が変わった</div></div><button id="readBtn" style="margin-top:8px">すべて既読</button></div>
-  <div class="card"><b>その場所へ飛んで光る</b><button id="jumpBtn">「並べ替え」の見本へ</button></div>
-  <div class="card"><b>はじめてだけのスポットライト（コーチマーク）</b><button id="coachBtn">＋ボタンを案内する</button></div>
-  <div class="card"><b>起動のロゴ（スプラッシュ）</b><button id="splashBtn">起動してみる</button></div>
-  <div class="card"><b>空っぽの画面</b><div class="m-empty"><span class="m-empty-art">📭</span><p class="note">まだ何もありません</p><button class="primary">最初の1件を足す</button></div></div>
-
-  <h2>入力する時</h2>
-  <div class="card"><b>欄の名前が上に移る</b><label class="m-float"><input placeholder=" "><span>メールアドレス</span></label></div>
-  <div class="card"><b>パスワードの強さ・表示切替</b><input type="password" id="pw" placeholder="パスワード"><div id="pwBar"></div></div>
-  <div class="card"><b>残りの文字数（残り10で赤）</b><input maxlength="14" placeholder="ひとこと（14文字まで）"></div>
-  <div class="card"><b>数字が縦に回る（ステッパー）</b><div class="row"><button id="minus">−</button><span class="num" id="num">5</span><button id="plus">＋</button></div></div>
-  <div class="card"><b>検索欄が伸びる</b><div id="sx"></div></div>
-  <div class="card"><b>ワンタイムコード（1マスずつ）</b><div id="otp"></div><p class="note">123456 で正解、それ以外は揺れます</p></div>
-  <div class="card"><b>星の評価</b><div id="rate"></div></div>
-  <div class="card"><b>つまみに値の吹き出し・初期値になめらかに戻す</b><input type="range" id="rg" min="0" max="100" value="70"><button id="resetBtn" style="margin-top:8px">初期値に戻す</button></div>
-  <div class="card"><b>チェックボックス・ラジオが弾む</b><label class="row"><input type="checkbox" style="width:22px;height:22px"> 毎朝知らせる</label><label class="row" style="margin-top:6px"><input type="radio" name="r" style="width:22px;height:22px"> 7日 <input type="radio" name="r" style="width:22px;height:22px"> 30日</label></div>
-  <div class="card"><b>色・文字の大きさがその場で変わる</b><div class="row" id="sws"></div><input type="range" id="fs" min="13" max="22" value="16" style="margin-top:10px"><div class="tile prev" id="prev" style="margin-top:8px">今日の予定</div></div>
-  <div class="card"><b>名前を打つと押せるようになって弾む</b><p class="note" style="margin-top:0">消すには「sample」と打つ</p><input id="typeName"><button id="delBtn" disabled style="margin-top:8px">消す</button></div>
-
-  <h2>画面を切り替える時</h2>
-  <div class="card"><b>タブの印が滑る・中身がふわっと</b><div class="tabs" id="tabs"><button class="on">すべて</button><button>未読</button><button>保存</button></div><div id="tabBody" class="list"><div>すべての記事</div></div></div>
-  <div class="card"><b>下からのシート・確認の窓・上からの窓（コマンド）</b><div class="row"><button id="sheetBtn">並べ替え</button><button id="modalBtn">削除…</button><button id="cmdBtn">⌘ コマンド</button></div></div>
-  <div class="card"><b>なめらかな折り畳み</b><details><summary>料金は？</summary><p style="margin:8px 0 0">無料で始められます。</p></details><details><summary>解約は？</summary><p style="margin:8px 0 0">いつでもできます。</p></details></div>
-  <div class="card"><b>左にずらして削除</b><div class="list" id="swipeList"><div>議事録_1129.pdf</div><div>議事録_1203.pdf</div></div><p class="note">行を左にずらすと削除が出ます</p></div>
-  <div class="card"><b>引っぱって更新</b><p class="note" style="margin:0">ホーム画面から開いたアプリで、いちばん上で下に引っぱる</p></div>
-  <div class="card"><b>最初の説明を横に送る・伸び縮みする点</b><div id="car"><div class="slide">👋<br>ようこそ</div><div class="slide">📌<br>決めたことを聞きます</div><div class="slide">🎉<br>続いたらお祝い</div></div></div>
-  <div class="card"><b>色の帯で次の画面へ</b><button id="wipeBtn">次の画面へ</button><span id="wipePage" class="note" style="margin-left:8px">1ページ目</span></div>
-  <div class="card"><b>小さな欄から全画面へ（全画面の検索）</b><button id="fullBtn">🔍 検索</button></div>
-  <div class="card"><b>形を変えてつなぐ（モーフ）</b><div class="row"><div class="logo" id="mA">LOGO</div><button id="morphBtn">上のバーへ</button></div><div id="mB" class="tile hidden" style="margin-top:8px;font-weight:700">LOGO　アプリ名</div></div>
-  <div class="card"><b>札を外すと縮んで消える</b><div class="row" id="chips"></div></div>
-  <div class="card" id="sortCard"><b>並べ替えがなめらか</b><div class="row"><button id="sortBtn">安い順</button><button id="sortBtn2">高い順</button></div><div class="list" id="sortList"><div data-p="3200">3,200円</div><div data-p="980">980円</div><div data-p="1500">1,500円</div></div></div>
-  <div class="card"><b>つかんで順番を入れ替え（≡ を持つ）</b><div class="list" id="dragList"><div><span class="m-handle handle">≡</span> ホーム</div><div><span class="m-handle handle">≡</span> 地図</div><div><span class="m-handle handle">≡</span> 予定</div><div><span class="m-handle handle">≡</span> 設定</div></div></div>
-  <div class="card"><b>打ちながらしぼる・合ったことばに印</b><input id="flt" placeholder="りんご と打つ"><div class="list" id="fltList"><div>りんごジャム</div><div>りんごの木</div><div>みかん</div><div>ぶどう</div></div></div>
-  <div class="card"><b>スクロールするとヘッダーに影</b><p class="note" style="margin:0">いちばん上の見出しで確かめられます</p></div>
-
-  <h2>AIの返事</h2>
-  <div class="card"><b>考え中 → 1文字ずつ流れる</b><button id="ai">要約して</button><p id="aiOut" style="min-height:24px"></p></div>
-  <div class="card"><b>コピー完了の印</b><button id="copy">文をコピー</button></div>
-  <div class="card"><b>音声入力の波形・マイクの波紋</b><div class="row"><button id="mic" class="ic m-pulse" style="border-radius:50%;color:var(--blue)"><span id="micIc"></span></button><span id="wv"></span></div></div>
-  <div class="card"><b>ファイルを重ねると枠が光る（パソコン）</b><div class="drop" id="drop">ここにファイルを重ねる</div></div>
-
-  <h2>画面全体・資料</h2>
-  <div class="card"><b>数字のカウントアップ</b><div class="row"><span class="num" id="cu">0</span><button id="cuBtn">数える</button></div></div>
-  <div class="card"><b>スクロールで下からふわっと</b><div class="m-reveal tile">見出し</div><div class="m-reveal tile" style="margin-top:6px">本文の1行目</div><div class="m-reveal tile" style="margin-top:6px">本文の2行目</div></div>
-  <div class="card"><b>左右から出す（今まで ↔ これから）</b><div class="row" style="flex-wrap:nowrap"><div class="tile m-from-left" style="flex:1">今まで</div><div class="tile m-from-right" style="flex:1">これから</div></div></div>
-  <div class="card"><b>大事な一文にマーカー</b><p style="margin:0;font-size:18px;font-weight:700"><span class="m-marker">ここが一番大事</span></p></div>
-  <div class="card"><b>棒グラフが下から伸びる</b><div id="bars"></div><button id="barsBtn" style="margin-top:8px">もう一度</button></div>
-  <div class="card"><b>伸びる矢印</b><div class="row"><span class="tile">課題</span><span class="m-arrow" style="--w:70px"></span><span class="tile" style="background:var(--blue);color:#fff">解決</span></div></div>
-  <div class="card"><b>線を描くように出す</b><svg class="m-draw-line" viewBox="0 0 200 60" width="100%" height="60"><path d="M5 50 C 50 10, 90 60, 130 25 S 185 15, 195 8" pathLength="1" fill="none" stroke="var(--blue)" stroke-width="4" stroke-linecap="round"/></svg></div>
-  <div class="card"><b>結論の図にズームして寄る</b><div class="row"><div class="tile">A</div><div class="tile">B</div><div class="tile" id="zoomT" style="background:var(--blue);color:#fff">結論</div><button id="zoomBtn">寄る</button></div></div>
-  <div class="card"><b>見出しを1字ずつ下から</b><p id="split" style="font-size:24px;font-weight:800;margin:0">速く、美しく。</p><button id="splitBtn" style="margin-top:8px">もう一度</button></div>
-  <div class="card"><b>ロゴが流れる（マーキー）</b><div class="m-marquee"><div><span class="logo">LOGO A</span><span class="logo">LOGO B</span><span class="logo">LOGO C</span><span class="logo">LOGO D</span><span class="logo">LOGO A</span><span class="logo">LOGO B</span><span class="logo">LOGO C</span><span class="logo">LOGO D</span></div></div></div>
-  <div class="card"><b>背景だけ遅れて動く（パララックス）</b><div class="hero"><div class="bgimg" data-m-parallax="0.35"></div><span>スクロールしてみる</span></div></div>
-  <div class="card"><b>写真にゆっくり寄る（ケンバーンズ）</b><div class="hero m-kenburns"><div class="m-kb" style="position:absolute;inset:0;background:radial-gradient(circle at 70% 30%,#ffd27a,transparent 30%),linear-gradient(180deg,#a5c8ff,#6f8fd8 60%,#3b5b9c)"></div><span>🏔</span></div></div>
-  <div class="card"><b>章の扉の背景がゆっくり動く</b><div class="hero m-bg-drift"><span style="color:#37352f;text-shadow:none">第2章　なぜ今、記憶なのか</span></div></div>
-  <div class="card"><b>話している箱以外を薄くする（スポットライト）</b><div class="row" id="spot"><div class="tile">1</div><div class="tile">2</div><div class="tile">3</div></div><p class="note">箱を押すと切り替わります</p></div>
-  <div class="card"><b>読んだ割合のバー</b><p class="note" style="margin:0">画面のいちばん上の細い線</p></div>
-  <div class="card"><b>ダークモードへなめらかに</b><p class="note" style="margin:0">右上の 太陽 / 月 を押す</p></div>
+  <p class="note">押して試せます。動き1つにつきカード1枚です。<span class="tag auto">自動</span> は共通の動きを読んでいるアプリに自動で入るもの、<span class="tag use">アプリ名</span> はそのアプリで使っているもの、<span class="tag none">まだ</span> はどのアプリにも入っていないものです。</p>
+  <div class="bar"><div class="tabs" id="flt" style="flex:2"><button class="on" data-f="all">すべて</button><button data-f="used">使っている</button><button data-f="none">まだ</button></div>
+    <select id="appSel" aria-label="アプリで見る"><option value="">アプリで見る</option></select></div>
+  <div id="cards"></div>
+  <h2>動きの足し方</h2>
+  <div class="card"><p style="margin:0;font-size:14px">気に入った動きの画面録画をアプリ開発のチャンネルに送ると、ここにカードが1枚増えます。部品は全アプリ共通の1か所（このページと同じ場所）にあるので、ここで動いているものがそのまま本物です。</p></div>
 </main>
 
 <dialog id="sheet"><div class="db"><b>並べ替え</b><div class="list"><div>新しい順 ✓</div><div>人気順</div><div>安い順</div></div><button style="width:100%;margin-top:12px" onclick="this.closest('dialog').close()">閉じる</button></div></dialog>
 <dialog id="modal" class="center"><div class="db"><b>削除しますか？</b><p class="note">元に戻せません。</p><div class="row" style="margin-top:12px"><button onclick="this.closest('dialog').close()">やめる</button><button class="primary" style="background:#e03e3e" onclick="this.closest('dialog').close(); Motion.toast('削除しました')">削除</button></div></div></dialog>
 <dialog id="cmd" class="top"><div class="db"><input placeholder="設定" value="設定"><div class="list"><div style="background:var(--blue);color:#fff">設定を開く</div><div>通知の設定</div></div><button style="width:100%;margin-top:12px" onclick="this.closest('dialog').close()">閉じる</button></div></dialog>
-<div id="full" class="full hidden"><div class="row"><input placeholder="何でも探す" style="flex:1"><button id="fullClose">閉じる</button></div><p class="note">最近の検索：白いシャツ・冬の靴</p></div>
+<dialog id="perm"><div class="db"><div style="font-size:40px">🔔</div><b>通知を送ってもいいですか？</b><p class="note">「やった？」と聞くときだけ、2週間に1回くらい送ります。広告は送りません。</p><button class="primary" style="width:100%;margin-top:12px" onclick="this.closest('dialog').close(); Motion.toast('（見本）ここでスマホの許可が出ます', { type: 'info' })">許可する</button><button style="width:100%;margin-top:8px" onclick="this.closest('dialog').close()">あとで</button></div></dialog>
+<div id="full" class="full hidden"><div class="row"><input placeholder="何でも探す" style="flex:1"><button onclick="document.getElementById('full').classList.add('hidden')">閉じる</button></div><p class="note">最近の検索：白いシャツ・冬の靴</p></div>
 
 <script src="motion.js"></script>
+<script src="catalog.js"></script>
 <script>
-const $ = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms));
-document.querySelectorAll(".card > b").forEach((b, i) => b.insertAdjacentHTML("afterbegin", `<i>${i + 1}</i>`));
-$("count").textContent = `${document.querySelectorAll(".card > b").length}個`;
-$("themeIc").innerHTML = Motion.icon("theme");
-$("themeBtn").onclick = () => { const d = document.documentElement, on = d.dataset.theme !== "dark"; d.dataset.theme = on ? "dark" : ""; $("themeBtn").classList.toggle("on", on); };
-// 押した時
-let likes = 12; $("like").onclick = e => { const b = e.currentTarget, on = b.getAttribute("aria-pressed") !== "true"; likes += on ? 1 : -1; b.setAttribute("aria-pressed", on); b.textContent = (on ? "♥ " : "♡ ") + likes; b.style.color = on ? "#e0245e" : ""; };
-$("sw").onclick = e => e.currentTarget.classList.toggle("on");
-Motion.longPress($("hold"), () => Motion.toast("消しました"));
-const sc = Motion.slideConfirm($("slide"), () => { Motion.toast("確定しました"); setTimeout(() => sc.reset(), 1500); });
-$("sendIc").innerHTML = Motion.icon("send", { size: 18 }); $("send").onclick = e => { Motion.sendFly(e.currentTarget); Motion.kick(e.currentTarget); setTimeout(() => Motion.toast("送りました"), 600); };
-$("pay").onclick = e => Motion.doneButton(e.currentTarget, "完了");
-$("shutIc").innerHTML = Motion.icon("shutter", { size: 40 }); $("shutter").onclick = e => { Motion.kick(e.currentTarget, "go", 300); Motion.flash(); };
-$("cartIc").innerHTML = Motion.icon("cart", { size: 28 }); let cart = 0;
-$("addCart").onclick = async e => { await Motion.flyTo(e.currentTarget, $("cartIc"), { content: "🍎" }); Motion.kick($("cartWrap")); const n = $("cartN"); n.classList.remove("hidden"); n.textContent = ++cart; };
-// アイコン
-const ICS = [["menu", "on"], ["play", "on"], ["bell", "go+on"], ["trash", "go"], ["lock", "on"], ["save", "on"], ["download", "on"], ["refresh", "go"], ["theme", "on"], ["pin", "go"], ["volume", "on"], ["wifi", "on"], ["battery", "on"], ["chevron", "on"], ["star", "on"], ["plus", "on"], ["copy", "on"]];
-ICS.forEach(([n, mode], i) => { const b = document.createElement("button"); b.className = "ic"; b.innerHTML = Motion.icon(n, { size: 26 }); b.setAttribute("aria-label", n); $(i < 5 ? "icons1" : i < 10 ? "icons2" : "icons3").appendChild(b);
-  b.onclick = () => { if (mode.includes("on")) b.classList.toggle("on"); if (mode.includes("go")) Motion.kick(b); if (n === "star" && b.classList.contains("on")) Motion.burst(b, { colors: ["#ffb020", "#ffd43b"] }); }; });
-// 待たせる時
-$("skelBtn").onclick = async () => { Motion.skeleton($("skel"), 4); await wait(1200); $("skel").innerHTML = ["朝の振り返り", "今日の言葉", "読んだ本", "続いていること"].map(t => `<div>${t}</div>`).join(""); };
-$("busyOk").onclick = async e => { const t = e.currentTarget, b = Motion.busy(t); await wait(1100); await b.done(); t.disabled = false; };
-$("busyNg").onclick = async e => { const b = Motion.busy(e.currentTarget); await wait(900); b.fail(); Motion.toast("保存できませんでした", { type: "error" }); };
-$("shrink").onclick = async e => { const b = Motion.shrinkBusy(e.currentTarget); await wait(1300); b.done(); };
-let pct = 0; Motion.ring($("ring"), 0); $("prog").onclick = () => { pct = pct >= 100 ? 0 : pct + 25; $("bar").style.width = pct + "%"; Motion.ring($("ring"), pct); };
-$("imgBtn").onclick = () => { $("imgBox").innerHTML = ""; const img = new Image(); img.style.cssText = "width:100%;height:140px;object-fit:cover;border-radius:10px;display:block"; img.alt = "見本の画像";
-  img.src = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="280"><defs><linearGradient id="g" x2="1" y2="1"><stop offset="0" stop-color="#7ab8ff"/><stop offset="1" stop-color="#ffb37a"/></linearGradient></defs><rect width="600" height="280" fill="url(#g)"/><circle cx="460" cy="80" r="40" fill="#ffffff88"/><path d="M0 280 L180 120 L300 220 L420 140 L600 280z" fill="#3b5b9c"/></svg>');
-  img.classList.add("m-blur-in"); $("imgBox").appendChild(img); };
-Motion.thinking($("dots"));
-$("scanBtn").onclick = async () => { await Motion.scan($("face"), 1600); Motion.check($("face"), 56); setTimeout(() => $("face").textContent = "🙂", 1800); };
-let tp = 10; Motion.track($("track"), tp, { label: "あと12分で到着" }); $("trackBtn").onclick = () => { tp = tp >= 100 ? 10 : tp + 30; Motion.track($("track"), Math.min(100, tp), { label: tp >= 100 ? "到着しました" : `あと${Math.max(1, Math.round((100 - tp) / 8))}分で到着` }); };
-const as = Motion.autosave($("autoTxt")); let at; $("auto").oninput = () => { as.saving(); clearTimeout(at); at = setTimeout(() => as.saved(), 900); };
-// 知らせる時
-$("t1").onclick = () => Motion.toast("保存しました");
-$("t3").onclick = () => Motion.toast("田中さんから返信が届きました", { type: "info", top: true });
-$("t2").onclick = () => Motion.toast("通信できませんでした", { type: "error" });
-$("noticeBtn").onclick = () => Motion.notice("明日はお休みのため、通知は朝にまとめます", { action: "わかった", ms: 6000 });
-$("bdgBtn").onclick = () => { const b = $("bdg"); if (b.classList.contains("hidden")) b.classList.remove("hidden"); else b.textContent = +b.textContent + 1; };
-$("f").onsubmit = e => { e.preventDefault(); if (!$("mail").checkValidity()) { $("mail").classList.add("error"); setTimeout(() => $("mail").classList.remove("error"), 500); } else Motion.toast("送りました"); };
-$("chkBtn").onclick = () => Motion.check($("chk"), 40);
-$("conf").onclick = () => Motion.confetti();
-Motion.stack($("stack"));
-$("readBtn").onclick = () => Motion.readAll($("unread"));
-$("jumpBtn").onclick = () => Motion.highlight($("sortCard"));
-$("coachBtn").onclick = () => { localStorage.removeItem("m-coach-demo"); Motion.coach($("plus"), "数を増やすときは、この＋を押します", { key: "demo" }); };
-$("splashBtn").onclick = () => { sessionStorage.removeItem("m-splash"); Motion.splash({ icon: "📌", name: "Re-mind" }); };
-// 入力する時
-Motion.passwordToggle($("pw")); Motion.passwordStrength($("pw"), $("pwBar"));
-let n = 5; $("plus").onclick = () => { n++; $("num").textContent = n; }; $("minus").onclick = () => { n--; $("num").textContent = n; };
-Motion.searchExpand($("sx"), { placeholder: "アニメ" });
-const o = Motion.otp($("otp"), { onComplete: c => { if (c === "123456") Motion.toast("ログインしました"); else { o.wrong(); setTimeout(() => o.clear(), 700); } } });
-Motion.rating($("rate"), { value: 3 });
-Motion.rangeBubble($("rg")); $("resetBtn").onclick = () => Motion.tween($("rg"), 70);
-["#2383e2", "#2f9e6b", "#e0245e", "#b06bff", "#37352f"].forEach((c, i) => { const b = document.createElement("button"); b.className = "swatch" + (i ? "" : " on"); b.style.background = c; b.setAttribute("aria-label", "色" + (i + 1)); b.onclick = () => { document.querySelectorAll(".swatch").forEach(x => x.classList.toggle("on", x === b)); $("prev").style.background = c; $("prev").style.color = "#fff"; Motion.pop($("prev")); }; $("sws").appendChild(b); });
-$("fs").oninput = e => $("prev").style.fontSize = e.target.value + "px";
-$("typeName").oninput = e => { const ok = e.target.value === "sample", b = $("delBtn"); if (ok && b.disabled) { b.disabled = false; b.classList.add("primary"); b.style.background = "#e03e3e"; Motion.pop(b); } else if (!ok) { b.disabled = true; b.classList.remove("primary"); b.style.background = ""; } };
-$("delBtn").onclick = () => Motion.toast("消しました（見本）");
-// 画面を切り替える時
-const TB = ["すべての記事", "まだ読んでいない記事", "保存した記事"];
-document.querySelectorAll("#tabs button").forEach((b, i) => b.onclick = () => { document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b)); $("tabBody").innerHTML = `<div>${TB[i]}</div>`; Motion.enter($("tabBody")); });
-$("sheetBtn").onclick = () => $("sheet").showModal(); $("modalBtn").onclick = () => $("modal").showModal(); $("cmdBtn").onclick = () => $("cmd").showModal();
-document.querySelectorAll("#swipeList > div").forEach(r => Motion.swipeRow(r, { onAction: async row => { await Motion.remove(row); Motion.toast("削除しました"); return false; } }));
-Motion.carousel($("car"));
-let pg = 1; $("wipeBtn").onclick = () => Motion.wipe(() => { pg = pg % 3 + 1; $("wipePage").textContent = pg + "ページ目"; });
-$("fullBtn").onclick = e => { Motion.expandFrom(e.currentTarget, $("full")); setTimeout(() => $("full").querySelector("input").focus(), 300); };
-$("fullClose").onclick = () => $("full").classList.add("hidden");
-$("morphBtn").onclick = () => { const b = $("mB"); if (!b.classList.contains("hidden")) { b.classList.add("hidden"); return; } b.classList.remove("hidden"); Motion.morph($("mA"), b); };
-const CH = ["黒", "26cm", "セール"]; const drawChips = () => { $("chips").innerHTML = CH.map(c => `<span class="chip">${c}<button aria-label="外す">×</button></span>`).join("") + '<button id="chipReset">元に戻す</button>'; $("chips").querySelectorAll(".chip button").forEach(b => b.onclick = () => Motion.remove(b.parentElement)); $("chipReset").onclick = drawChips; }; drawChips();
-const sortBy = dir => Motion.flip($("sortList"), () => [...$("sortList").children].sort((a, b) => (a.dataset.p - b.dataset.p) * dir).forEach(x => $("sortList").appendChild(x)));
-$("sortBtn").onclick = () => sortBy(1); $("sortBtn2").onclick = () => sortBy(-1);
-Motion.sortable($("dragList"), { onSort: () => Motion.toast("順番を変えました") });
-const FL = [...$("fltList").children].map(x => x.textContent);
-$("flt").oninput = e => { const q = e.target.value.trim(); [...$("fltList").children].forEach((x, i) => { x.textContent = FL[i]; if (q) Motion.mark(x, q); }); Motion.filter($("fltList"), x => !q || x.textContent.includes(q)); };
-// AI
-$("ai").onclick = async e => { const t = e.currentTarget, out = $("aiOut"); out.textContent = ""; const stop = Motion.thinking(out); const b = Motion.busy(t); await wait(1200); stop(); b.stop(); t.disabled = false; await Motion.typewriter(out, "保存ボタンを右上に移しました。押しやすくなり、間違って押すことも減ります。", { cps: 40 }); };
-$("copy").onclick = () => navigator.clipboard?.writeText("この文を3行に要約して").catch(() => Motion.copied($("copy")));
-$("micIc").innerHTML = Motion.icon("mic"); let stopWave = null;
-$("mic").onclick = () => { if (stopWave) { stopWave(); stopWave = null; return; } stopWave = Motion.wave($("wv"), null); setTimeout(() => { if (stopWave) { stopWave(); stopWave = null; } }, 3000); };
-Motion.dropzone($("drop"), files => Motion.toast(`${files.length}件受け付けました`));
-// 画面全体・資料
-$("cuBtn").onclick = () => Motion.countUp($("cu"), 1200);
-const drawBars = () => Motion.bars($("bars"), [40, 65, 52, 90, 74]); drawBars(); $("barsBtn").onclick = () => { $("bars").innerHTML = ""; requestAnimationFrame(drawBars); };
-$("zoomBtn").onclick = () => Motion.zoom($("zoomT"));
-Motion.split($("split")); $("splitBtn").onclick = () => { $("split").textContent = "速く、美しく。"; Motion.split($("split")); };
-[...$("spot").children].forEach(t => t.onclick = () => Motion.spotlight(t)); Motion.spotlight($("spot").children[1]);
-Motion.readBar();
-Motion.reveal();
+(async () => {
+  const $ = id => document.getElementById(id), C = window.MOTION_CATALOG;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  let A = { apps: [], loaded: [], uses: {} };
+  try { A = await (await fetch("apps.json", { cache: "no-store" })).json(); } catch {}
+  const usedBy = c => c.auto ? A.loaded : (A.uses[c.id] || []);
+  // カードを描く
+  let html = "", g0 = "", n = 0;
+  for (const c of C) {
+    if (c.g !== g0) { html += `<h2>${esc(c.g)}</h2>`; g0 = c.g; }
+    const u = usedBy(c);
+    const meta = (c.auto ? `<span class="tag auto">自動</span>` : "") + (u.length ? u.map(a => `<span class="tag use">${esc(a)}</span>`).join("") : `<span class="tag none">まだ</span>`)
+      + `<span style="margin-left:auto">${u.length}/${A.apps.length || 29}アプリ</span>`;
+    html += `<div class="card" data-id="${esc(c.id)}"><b><i>${++n}</i>${esc(c.name)}</b><div class="row demo">${c.html || ""}</div><div class="meta">${meta}</div>${c.src ? `<div class="meta" style="margin-top:4px">出どころ：${esc(c.src)}</div>` : ""}</div>`;
+  }
+  $("cards").innerHTML = html;
+  $("count").textContent = `${C.length}個`;
+  document.querySelectorAll("#cards .card").forEach((el, i) => { try { C[i].run?.(el, s => el.querySelector(s)); } catch (e) { console.warn(C[i].id, e); } });
+  // しぼり込み
+  let f = "all", app = "";
+  A.apps.forEach(a => $("appSel").insertAdjacentHTML("beforeend", `<option>${esc(a)}</option>`));
+  const apply = () => document.querySelectorAll("#cards .card").forEach((el, i) => {
+    const u = usedBy(C[i]), show = f === "all" || (f === "used" ? u.length : !u.length);
+    el.style.display = show ? "" : "none"; el.classList.toggle("dim", !!app && !u.includes(app));
+  });
+  document.querySelectorAll("#flt button").forEach(b => b.onclick = () => { document.querySelectorAll("#flt button").forEach(x => x.classList.toggle("on", x === b)); f = b.dataset.f; apply(); });
+  $("appSel").onchange = e => { app = e.target.value; apply(); };
+  // テーマ・読了バー・スクロールで出る
+  $("themeIc").innerHTML = Motion.icon("theme");
+  $("themeBtn").onclick = () => { const d = document.documentElement, on = d.dataset.theme !== "dark"; d.dataset.theme = on ? "dark" : ""; $("themeBtn").classList.toggle("on", on); };
+  Motion.readBar(); Motion.reveal();
+})();
 </script>
 </body>
 </html>

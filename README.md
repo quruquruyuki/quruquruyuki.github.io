@@ -10,5 +10,7 @@
 ## motion/（全アプリ共通の動き）
 
 - `motion/motion.css`・`motion/motion.js`：ボタンが沈む・波紋、ダイアログやシートの出方、一覧が順に出る、トースト、保存中→チェック、紙吹雪など。各アプリは `<link rel="stylesheet" href="/motion/motion.css">` と `<script src="/motion/motion.js"></script>` を読むだけで自動の動きがつき、`window.Motion` の部品も使える
-- `motion/index.html`：動きの見本。`motion/test.html`：自己テスト（全部 OK になるか）
+- `motion/index.html`：動きの見本＝動きをためる場所（Orbixの「開発」から開ける）。カードは `motion/catalog.js` に1件ずつ。足すときは catalog.js に1件足す
+- `motion/apps.json`：どのアプリが共通の動きを読んでいるか（loaded）と、アプリ側で呼んでいる動き（uses）。アプリに入れたらここも直す。カードの「使っているアプリ」の印はここから出る
+- `motion/test.html`：自己テスト（全部 OK になるか）
 - 止めたいアプリは `<html data-motion="off">`、要素だけなら `data-m-off`

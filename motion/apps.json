@@ -1,0 +1,79 @@
+{
+  "note": "loaded=共通の動き（motion.js）を読んでいるアプリ。auto の動きはここに書いたアプリ全部に入る。uses=アプリ側で呼んでいる動き（catalog.js の id）。",
+  "apps": [
+    "Orbix",
+    "Minutes",
+    "Jotion",
+    "MRoute",
+    "Sidekix",
+    "MRkit",
+    "Lerno",
+    "Lingrow",
+    "Booklip",
+    "Drafinal",
+    "Finelens",
+    "Pastalk",
+    "Gritlog",
+    "Brewdex",
+    "Tipsee",
+    "Bullsight",
+    "Clipchain",
+    "Mindcache",
+    "PDFolio",
+    "Payscope",
+    "Wakelap",
+    "Lenskit",
+    "Kampare",
+    "Speaktree",
+    "Pubsevier",
+    "Re-mind",
+    "Homeflow",
+    "House-builder",
+    "Okuru"
+  ],
+  "loaded": [
+    "Orbix",
+    "Re-mind"
+  ],
+  "uses": {
+    "busy": [
+      "Re-mind",
+      "Orbix"
+    ],
+    "busyFail": [
+      "Re-mind",
+      "Orbix"
+    ],
+    "enter": [
+      "Re-mind"
+    ],
+    "confetti": [
+      "Re-mind"
+    ],
+    "ptr": [
+      "Re-mind",
+      "Orbix"
+    ],
+    "toast": [
+      "Orbix"
+    ],
+    "skeleton": [
+      "Orbix"
+    ],
+    "shake": [
+      "Orbix"
+    ],
+    "stagger": [
+      "Orbix"
+    ],
+    "badge": [
+      "Orbix"
+    ],
+    "float": [
+      "Orbix"
+    ],
+    "roll": [
+      "Orbix"
+    ]
+  }
+}
