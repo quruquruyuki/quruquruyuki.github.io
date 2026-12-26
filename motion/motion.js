@@ -68,6 +68,7 @@
   // ── 保存ボタン：回る → チェック（または ×） ──
   function busy(btn) {
     if (!btn) return { done: async () => {}, fail: async () => {} };
+    btn._mApi = true; // アプリが自分で呼んだボタン（自動の円・チェックは出さない）
     try { btn.style.setProperty("--m-c", cs(btn).color); } catch {}
     btn.style.minWidth = btn.offsetWidth + "px";
     btn.classList.add("m-busy");
@@ -495,10 +496,39 @@
   // 押したボタンが、そのまま待ち状態（押せない状態）になったら中で円を回す。押せるように戻ったら消す
   let lastTap = null, lastTapAt = 0;
   document.addEventListener("click", e => { const b = e.target?.closest?.("button"); if (b) { lastTap = b; lastTapAt = performance.now(); } }, true);
+  // 最近画面に出た文字（押したあとに「保存しました」「できませんでした」が出たかを見る）
+  const recentText = [];
+  function noteText(str) {
+    str = (str || "").trim(); if (!str || str.length > 200) return;
+    const now = performance.now(); recentText.push({ t: now, s: str });
+    while (recentText.length > 40 || (recentText[0] && now - recentText[0].t > 30000)) recentText.shift();
+  }
+  const OK_TEXT = /(しました|できました|完了しました|^完了|[✓✔]\s*$|^[✓✔])/;
+  const NG_TEXT = /(できませんでした|失敗|エラー|ませんでした|いけません|ないため|違います|足りません)/;
+  async function flashResult(btn, ok) {
+    if (off() || !btn.isConnected || btn.offsetWidth < 44 || /m-busy|m-done|m-fail/.test(btn.className)) return;
+    try { btn.style.setProperty("--m-c", cs(btn).color); } catch {}
+    btn.style.minWidth = btn.offsetWidth + "px";
+    if (!ok) shake(btn);
+    btn.classList.add(ok ? "m-done" : "m-fail");
+    const box = document.createElement("span"); box.innerHTML = ok ? ICON.ok : ICON.error;
+    const ic = box.firstChild; ic.classList.add("m-btn-icon"); btn.appendChild(ic);
+    await wait(ok ? 750 : 650);
+    ic.remove(); btn.classList.remove("m-done", "m-fail"); btn.style.minWidth = "";
+  }
+  function afterWait(btn) {
+    const since = btn._mWaitAt; btn._mWaitAt = 0;
+    if (!since || btn._mApi) return;
+    setTimeout(() => {
+      const said = recentText.filter(x => x.t >= since - 50).map(x => x.s);
+      if (said.some(x => NG_TEXT.test(x))) flashResult(btn, false);
+      else if (said.some(x => OK_TEXT.test(x))) flashResult(btn, true);
+    }, 220);
+  }
   function autoWait(btn) {
-    if (!btn.disabled) { clearTimeout(btn._mw); btn.classList.remove("m-wait"); return; }
-    if (btn !== lastTap || performance.now() - lastTapAt > 800 || off() || skip(btn) || btn.offsetWidth < 44) return;
-    clearTimeout(btn._mw);
+    if (!btn.disabled) { clearTimeout(btn._mw); btn.classList.remove("m-wait"); afterWait(btn); return; }
+    if (btn._mApi || btn !== lastTap || performance.now() - lastTapAt > 800 || off() || skip(btn) || btn.offsetWidth < 44) return;
+    clearTimeout(btn._mw); btn._mWaitAt = performance.now();
     btn._mw = setTimeout(() => {
       if (!btn.disabled || !btn.isConnected || /m-busy|m-done|m-fail|m-auto-busy/.test(btn.className)) return;
       try { btn.style.setProperty("--m-c", cs(btn).color); } catch {}
@@ -691,6 +721,8 @@
     for (const m of list) {
       // 自分（Motion）の部品の変化は数えない
       const t = m.target;
+      if (m.type === "characterData") noteText(t.data);
+      else if (m.type === "childList") for (const n of m.addedNodes) if (n.nodeType === 3 || (isEl(n) && !/(^|\s)m-/.test(n.className || ""))) noteText(n.textContent);
       if (isEl(t) && typeof t.className === "string" && /(^|\s)m-(ripple|toast|burst|confetti|count|copied|tabbar|ptr|dots|wave)/.test(t.className)) continue;
       if (m.type === "attributes" && m.attributeName === "style" && !(m.oldValue || "").includes("display") && !(m.oldValue || "").includes("visibility")) continue;
       queue.push(m);
