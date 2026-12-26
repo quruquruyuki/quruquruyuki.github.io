@@ -108,7 +108,8 @@
   $("count").textContent = `${C.length}個`;
   const errs = [];
   document.querySelectorAll("#cards .card").forEach((el, i) => { try { C[i].run?.(el, s => el.querySelector(s)); } catch (e) { errs.push(C[i].id + ": " + e.message); console.warn(C[i].id, e); } });
-  if (location.search.includes("debug")) { const ids = C.map(c => c.id), dup = ids.filter((x, i) => ids.indexOf(x) !== i); document.querySelector("main").insertAdjacentHTML("afterbegin", `<pre id="dbg" style="white-space:pre-wrap;font-size:12px">cards=${C.length} errs=${errs.length} dup=${dup.join(",")}\n${errs.join("\n")}</pre>`); }
+  if (location.search.includes("debug")) { const ids = C.map(c => c.id), dup = ids.filter((x, i) => ids.indexOf(x) !== i); document.querySelector("main").insertAdjacentHTML("afterbegin", `<pre id="dbg" style="white-space:pre-wrap;font-size:12px">cards=${C.length} errs=${errs.length} dup=${dup.join(",")}\n${errs.join("\n")}</pre>`);
+    setTimeout(() => { const W = document.documentElement.clientWidth, wide = [...document.querySelectorAll("body *")].filter(e => e.getBoundingClientRect().right > W + 1 && getComputedStyle(e).position !== "fixed").map(e => (e.closest(".card")?.dataset.id || "-") + ":" + e.tagName + "." + String(e.className).slice(0, 30)).slice(0, 15); $("dbg").textContent += `\nwide(${document.documentElement.scrollWidth}>${W}): ` + wide.join(" | "); }, 3000); }
   // しぼり込み
   let f = "all", app = "";
   A.apps.forEach(a => $("appSel").insertAdjacentHTML("beforeend", `<option>${esc(a)}</option>`));
