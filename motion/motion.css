@@ -293,8 +293,9 @@ html.m-theme, html.m-theme *, html.m-theme *::before, html.m-theme *::after {
 .m-online::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: m-pulse 1.6s ease-out infinite; }
 @keyframes m-pulse { from { transform: scale(1); opacity: .6; } to { transform: scale(2.6); opacity: 0; } }
 /* 聞いている間のマイク：外に広がる輪（ボタンの背景や枠に隠れないよう影で描く） */
-.m-pulse { animation: m-pulse-sh 1.4s ease-out infinite; }
-@keyframes m-pulse-sh { from { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 40%, transparent); } to { box-shadow: 0 0 0 18px color-mix(in srgb, currentColor 0%, transparent); } }
+.m-pulse { position: relative; overflow: visible !important; isolation: isolate; }
+.m-pulse::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid currentColor; opacity: 0; pointer-events: none; z-index: -1; animation: m-pulse-ring2 1.4s ease-out infinite; }
+@keyframes m-pulse-ring2 { 0% { transform: scale(.9); opacity: .55; } 100% { transform: scale(1.9); opacity: 0; } }
 
 /* パスワードの強さ・表示切替 */
 .m-pw { display: flex; align-items: center; gap: 10px; margin-top: 6px; font-size: 12px; font-weight: 600; }
@@ -474,7 +475,7 @@ mark.m-mark { color: inherit; background: linear-gradient(transparent 55%, color
 
 @media (prefers-reduced-motion: reduce) {
   .m-reveal, .m-from-left, .m-from-right, .m-zoom { opacity: 1 !important; translate: none !important; scale: none !important; clip-path: none !important; }
-  .m-marquee > div, .m-bg-drift, .m-kenburns > *, .m-shine::after, .m-online::after, .m-pulse, .m-empty-art, .m-scan i { animation: none !important; }
+  .m-marquee > div, .m-bg-drift, .m-kenburns > *, .m-shine::after, .m-online::after, .m-pulse::after, .m-empty-art, .m-scan i { animation: none !important; }
   .m-marker { background-size: 100% 100%; }
 }
 
