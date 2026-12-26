@@ -46,7 +46,21 @@
     "Finelens",
     "Pastalk",
     "Gritlog",
-    "Brewdex"
+    "Brewdex",
+    "Tipsee",
+    "Bullsight",
+    "Clipchain",
+    "Mindcache",
+    "PDFolio",
+    "Payscope",
+    "Wakelap",
+    "Lenskit",
+    "Kampare",
+    "Speaktree",
+    "Pubsevier",
+    "Homeflow",
+    "House-builder",
+    "Okuru"
   ],
   "uses": {
     "busy": [
