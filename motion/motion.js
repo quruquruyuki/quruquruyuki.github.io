@@ -1003,8 +1003,13 @@
   function reveal(root = document) {
     const els = root.querySelectorAll(".m-reveal, .m-from-left, .m-from-right, .m-marker, .m-grow, .m-draw-line, .m-zoom, .m-arrow");
     if (off() || !("IntersectionObserver" in window)) { els.forEach(e => e.classList.add("m-in")); return; }
-    io = io || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("m-in"); io.unobserve(e.target); } }), { threshold: .2 });
-    els.forEach(e => { if (!e.classList.contains("m-in")) io.observe(e); });
+    io = io || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { (e.target._mKids || [e.target]).forEach(k => k.classList.add("m-in")); e.target._mKids = null; io.unobserve(e.target); } }), { threshold: .2 });
+    els.forEach(e => {
+      if (e.classList.contains("m-in")) return;
+      // 切り抜いて隠すもの（左右から出す）は見えている面積がないので、親が見えたかで判断する
+      const host = /\bm-from-(left|right)\b/.test(e.className) && e.parentElement ? e.parentElement : null;
+      if (host) { (host._mKids = host._mKids || []).push(e); io.observe(host); } else io.observe(e);
+    });
   }
   // ── パララックス（data-m-parallax="0.3"：背景だけ遅れる） ──
   const pars = new Set();
