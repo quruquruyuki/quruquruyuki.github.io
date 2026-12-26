@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>動きの見本</title>
+<link rel="stylesheet" href="motion.css">
+<style>
+  :root { --bg:#fff; --soft:#f7f6f3; --ink:#37352f; --sub:#787774; --line:#e9e9e7; --blue:#2383e2; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#191919; --soft:#252525; --ink:#e0dfdc; --sub:#9b9a97; --line:#2f2f2f; --blue:#2f80d0; } }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif; }
+  header { position:sticky; top:0; z-index:5; background:var(--bg); padding:calc(env(safe-area-inset-top) + 10px) 18px 10px; font-weight:700; }
+  main { max-width:640px; margin:0 auto; padding:0 18px calc(env(safe-area-inset-bottom) + 120px); }
+  h2 { font-size:13px; color:var(--sub); font-weight:600; margin:28px 0 8px; letter-spacing:.04em; }
+  .card { background:var(--soft); border-radius:12px; padding:14px; margin:8px 0; }
+  .card b { display:block; font-size:15px; margin-bottom:8px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  button { font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:9px 14px; min-height:42px; }
+  button.primary { background:var(--blue); color:#fff; border-color:transparent; }
+  input, textarea { width:100%; font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:9px 10px; }
+  .tabs { display:flex; background:var(--bg); border-radius:10px; padding:3px; gap:2px; }
+  .tabs button { flex:1; border:none; background:none; min-height:36px; color:var(--sub); }
+  .tabs button.on { color:var(--ink); font-weight:600; }
+  .list > div { padding:10px 12px; background:var(--bg); border-radius:8px; margin-top:6px; }
+  .num { font-size:28px; font-weight:700; min-width:60px; text-align:center; display:inline-block; }
+  .sw { width:50px; height:30px; border-radius:99px; background:#ccc; position:relative; border:none; padding:0; min-height:0; }
+  .sw::after { content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); }
+  .sw.on { background:#34c759; } .sw.on::after { left:23px; }
+  .badgewrap { position:relative; display:inline-block; font-size:24px; }
+  .badge { position:absolute; top:-4px; right:-10px; background:#e03e3e; color:#fff; font-size:11px; font-weight:700; border-radius:99px; padding:1px 6px; }
+  dialog { border:none; padding:0; color:inherit; background:var(--bg); width:100%; max-width:640px; margin:auto auto 0; border-radius:14px 14px 0 0; }
+  dialog::backdrop { background:rgba(0,0,0,.4); }
+  dialog.center { margin:auto; width:86%; max-width:360px; border-radius:14px; }
+  .db { padding:18px 18px calc(env(safe-area-inset-bottom) + 18px); }
+  .drop { border:2px dashed var(--line); border-radius:12px; padding:22px; text-align:center; color:var(--sub); }
+  .hidden { display:none !important; }
+  details { background:var(--bg); border-radius:8px; padding:10px 12px; margin-top:6px; }
+  summary { cursor:pointer; font-weight:600; }
+  .note { color:var(--sub); font-size:13px; margin:6px 0 0; }
+</style>
+</head>
+<body>
+<header>動きの見本 <span style="font-weight:400;color:var(--sub);font-size:13px">全アプリ共通</span></header>
+<main>
+  <p class="note">押して試せます。アプリの中では、多くの動きが自動でつきます。</p>
+
+  <h2>押した時</h2>
+  <div class="card"><b>ボタンが沈む・波紋</b><div class="row"><button class="primary">保存する</button><button>メニュー</button></div></div>
+  <div class="card"><b>いいねで粒が散る</b><div class="row"><button id="like" aria-pressed="false">♡ 12</button></div></div>
+  <div class="card"><b>トグルのつまみが滑る</b><div class="row"><button class="sw" id="sw" aria-label="通知"></button><span>通知</span></div></div>
+  <div class="card"><b>長押しで円が一周したら削除</b><div class="row"><button id="hold">🗑 長押しで消す</button></div></div>
+
+  <h2>待たせる時</h2>
+  <div class="card"><b>スケルトン → 一覧が順に出る</b><button id="skelBtn">読み込んでみる</button><div id="skel" class="list"></div></div>
+  <div class="card"><b>回る円がチェックに</b><div class="row"><button class="primary" id="busyOk">保存</button><button id="busyNg">失敗する例</button></div></div>
+  <div class="card"><b>進み具合</b><div class="m-progress" style="margin:4px 0 10px"><i id="bar"></i></div><div class="row"><span id="ring"></span><button id="prog">進める</button></div></div>
+  <div class="card"><b>「読み込み中…」の文字が光る</b><p>NotionのBook Listを読み込んでいます…</p></div>
+
+  <h2>知らせる時</h2>
+  <div class="card"><b>トースト</b><div class="row"><button id="t1">保存したら</button><button id="t2">失敗したら</button></div></div>
+  <div class="card"><b>バッジがぽんと出る</b><div class="row"><span class="badgewrap">🔔<span class="badge hidden" id="bdg">3</span></span><button id="bdgBtn">新着を出す</button></div></div>
+  <div class="card"><b>間違えた欄が揺れる</b><form id="f" class="row" novalidate><input type="email" id="mail" placeholder="メール" required style="flex:1"><button>送る</button></form></div>
+  <div class="card"><b>チェックの線描き・紙吹雪</b><div class="row"><span id="chk"></span><button id="chkBtn">完了</button><button id="conf">はじめての達成</button></div></div>
+
+  <h2>入力する時</h2>
+  <div class="card"><b>欄の名前が上に移る</b><label class="m-float"><input placeholder=" "><span>メールアドレス</span></label></div>
+  <div class="card"><b>残りの文字数（残り10で赤）</b><input maxlength="14" placeholder="ひとこと（14文字まで）"></div>
+  <div class="card"><b>数字が縦に回る</b><div class="row"><button id="minus">−</button><span class="num" id="num">5</span><button id="plus">＋</button></div></div>
+
+  <h2>画面を切り替える時</h2>
+  <div class="card"><b>タブの印が滑る</b><div class="tabs" id="tabs"><button class="on">すべて</button><button>未読</button><button>保存</button></div><div id="tabBody" class="list"><div>すべての記事</div></div></div>
+  <div class="card"><b>下からのシート・確認の窓</b><div class="row"><button id="sheetBtn">並べ替え</button><button id="modalBtn">削除…</button></div></div>
+  <div class="card"><b>なめらかな折り畳み</b><details><summary>料金は？</summary><p style="margin:8px 0 0">無料で始められます。</p></details><details><summary>解約は？</summary><p style="margin:8px 0 0">いつでもできます。</p></details></div>
+  <div class="card"><b>左にずらして削除</b><div class="list" id="swipeList"><div>議事録_1129.pdf</div><div>議事録_1203.pdf</div></div></div>
+
+  <h2>AIの返事</h2>
+  <div class="card"><b>考え中 → 1文字ずつ流れる</b><button id="ai">要約して</button><p id="aiOut" style="min-height:24px"></p></div>
+  <div class="card"><b>コピー完了</b><button id="copy">文をコピー</button></div>
+  <div class="card"><b>音声入力の波形</b><div class="row"><button id="mic">🎙 話す（見本）</button><span id="wv"></span></div></div>
+  <div class="card"><b>ファイルを重ねると枠が光る（パソコン）</b><div class="drop" id="drop">ここにファイルを重ねる</div></div>
+
+  <h2>画面全体</h2>
+  <div class="card"><b>数字のカウントアップ</b><div class="row"><span class="num" id="cu">0</span><button id="cuBtn">数える</button></div></div>
+</main>
+
+<dialog id="sheet"><div class="db"><b>並べ替え</b><div class="list"><div>新しい順 ✓</div><div>人気順</div><div>安い順</div></div><button style="width:100%;margin-top:12px" onclick="this.closest('dialog').close()">閉じる</button></div></dialog>
+<dialog id="modal" class="center"><div class="db"><b>削除しますか？</b><p class="note">元に戻せません。</p><div class="row" style="margin-top:12px"><button onclick="this.closest('dialog').close()">やめる</button><button class="primary" style="background:#e03e3e" onclick="this.closest('dialog').close(); Motion.toast('削除しました')">削除</button></div></div></dialog>
+
+<script src="motion.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let likes = 12; $("like").onclick = e => { const b = e.currentTarget, on = b.getAttribute("aria-pressed") !== "true"; likes += on ? 1 : -1; b.setAttribute("aria-pressed", on); b.textContent = (on ? "♥ " : "♡ ") + likes; b.style.color = on ? "#e0245e" : ""; };
+$("sw").onclick = e => e.currentTarget.classList.toggle("on");
+Motion.longPress($("hold"), () => Motion.toast("消しました"));
+$("skelBtn").onclick = async () => { Motion.skeleton($("skel"), 4); await new Promise(r => setTimeout(r, 1200)); $("skel").innerHTML = ["朝の振り返り", "今日の言葉", "読んだ本", "続いていること"].map(t => `<div>${t}</div>`).join(""); };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+$("busyOk").onclick = async e => { const b = Motion.busy(e.currentTarget); await wait(1100); await b.done(); e.currentTarget.disabled = false; };
+$("busyNg").onclick = async e => { const b = Motion.busy(e.currentTarget); await wait(900); b.fail(); Motion.toast("保存できませんでした", { type: "error" }); };
+let pct = 0; Motion.ring($("ring"), 0); $("prog").onclick = () => { pct = pct >= 100 ? 0 : pct + 25; $("bar").style.width = pct + "%"; Motion.ring($("ring"), pct); };
+$("t1").onclick = () => Motion.toast("保存しました");
+$("t2").onclick = () => Motion.toast("通信できませんでした", { type: "error" });
+$("bdgBtn").onclick = () => { const b = $("bdg"); if (b.classList.contains("hidden")) b.classList.remove("hidden"); else b.textContent = +b.textContent + 1; };
+$("f").onsubmit = e => { e.preventDefault(); if (!$("mail").checkValidity()) { $("mail").classList.add("error"); Motion.shake($("mail")); setTimeout(() => $("mail").classList.remove("error"), 500); } else Motion.toast("送りました"); };
+$("chkBtn").onclick = () => Motion.check($("chk"), 40);
+$("conf").onclick = () => Motion.confetti();
+let n = 5; $("plus").onclick = () => { n++; $("num").textContent = n; }; $("minus").onclick = () => { n--; $("num").textContent = n; };
+const TB = ["すべての記事", "まだ読んでいない記事", "保存した記事"];
+document.querySelectorAll("#tabs button").forEach((b, i) => b.onclick = () => { document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b)); $("tabBody").innerHTML = `<div>${TB[i]}</div>`; Motion.enter($("tabBody")); });
+$("sheetBtn").onclick = () => $("sheet").showModal();
+$("modalBtn").onclick = () => $("modal").showModal();
+document.querySelectorAll("#swipeList > div").forEach(r => Motion.swipeRow(r, { onAction: row => { row.remove(); Motion.toast("削除しました"); } }));
+$("ai").onclick = async e => { const out = $("aiOut"); out.textContent = ""; const stop = Motion.thinking(out); const b = Motion.busy(e.currentTarget); await wait(1200); stop(); b.stop(); e.currentTarget.disabled = false; await Motion.typewriter(out, "保存ボタンを右上に移しました。押しやすくなり、間違って押すことも減ります。", { cps: 40 }); };
+$("copy").onclick = () => navigator.clipboard?.writeText("この文を3行に要約して").catch(() => Motion.copied($("copy")));
+let stopWave = null; $("mic").onclick = async () => { if (stopWave) { stopWave(); stopWave = null; return; } stopWave = Motion.wave($("wv"), null); setTimeout(() => { if (stopWave) { stopWave(); stopWave = null; } }, 3000); };
+Motion.dropzone($("drop"), files => Motion.toast(`${files.length}件受け付けました`));
+$("cuBtn").onclick = () => Motion.countUp($("cu"), 1200);
+</script>
+</body>
+</html>

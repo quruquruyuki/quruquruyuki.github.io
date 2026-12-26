@@ -1,0 +1,218 @@
+/* ───────────────────────────────────────────────
+   motion.css — 自作アプリ共通の「小さな動き」 v2
+   使い方（<head> の中、アプリ自身の <style> より前に置く）:
+     <link rel="stylesheet" href="https://quruquruyuki.github.io/motion/motion.css">
+     <script src="https://quruquruyuki.github.io/motion/motion.js" defer></script>
+   止めたいとき: <html data-motion="off">、または要素に data-m-off
+   iPhoneの「視差効果を減らす」がオンなら、動きはほぼ止まる。
+   ─────────────────────────────────────────────── */
+:root {
+  --m-spring: cubic-bezier(.34, 1.56, .64, 1);   /* 少し行き過ぎて戻る */
+  --m-out: cubic-bezier(.22, 1, .36, 1);          /* すっと止まる */
+  --m-fast: 140ms;
+  --m-mid: 260ms;
+  --m-ok: #2f9e6b;
+  --m-err: #e03e3e;
+  --m-accent: var(--accent, var(--blue, var(--primary, #2383e2)));
+}
+
+/* ── 押した時 ───────────────────────── */
+/* 01 ボタンプレス：押した瞬間に少し沈む（scale は transform と別なので、元の位置合わせを壊さない） */
+button, [role="button"], a.btn, a.button, a.open, .links a, .m-press, input[type="submit"], input[type="button"], summary {
+  transition: scale var(--m-mid) var(--m-spring), background-color var(--m-fast), opacity var(--m-mid), box-shadow var(--m-mid), filter var(--m-fast);
+}
+html:not([data-motion="off"]) :is(button, [role="button"], a.btn, a.button, a.open, .links a, .m-press, input[type="submit"], input[type="button"]):not(:disabled):not([data-m-off]):active {
+  scale: var(--m-s, .96);
+  transition-duration: 70ms;
+}
+
+/* 押せるようになった瞬間に軽く弾む */
+.m-pop { animation: m-pop 420ms var(--m-spring); }
+@keyframes m-pop { 0% { scale: .9; } 60% { scale: 1.06; } 100% { scale: 1; } }
+
+/* 02 リップル：押したところから波紋 */
+.m-ripple-box { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; z-index: 0; }
+.m-ripple { position: absolute; border-radius: 50%; pointer-events: none; background: currentColor; opacity: .22;
+  transform: scale(0); animation: m-ripple 620ms var(--m-out) forwards; }
+@keyframes m-ripple { to { transform: scale(1); opacity: 0; } }
+
+/* 03 いいねバースト：光の粒が散る */
+.m-burst { position: fixed; width: 0; height: 0; pointer-events: none; z-index: 2147483000; }
+.m-burst i { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; }
+
+/* 04 トグルスイッチ：つまみが滑る（よくある名前のスイッチに滑らかさを足す） */
+:is(.switch, .toggle, .sw, .tgl, [role="switch"]) :is(*, *::before, *::after),
+:is(.switch, .toggle, .tgl, [role="switch"])::before, :is(.switch, .toggle, .tgl, [role="switch"])::after {
+  transition: transform 280ms var(--m-spring), left 280ms var(--m-spring), right 280ms var(--m-spring), background-color 200ms, border-color 200ms, box-shadow 200ms;
+}
+
+/* 05 長押しリング */
+.m-hold { position: relative; }
+.m-hold-ring { position: absolute; inset: -6px; pointer-events: none; }
+.m-hold-ring circle { fill: none; stroke: var(--m-err); stroke-width: 3; stroke-linecap: round; transform: rotate(-90deg); transform-origin: center; }
+
+/* ── 待たせる時 ─────────────────────── */
+/* 06 スケルトン：灰色の形に光が走る */
+.m-skel { border-radius: 10px; background: linear-gradient(90deg, rgba(128,128,128,.13) 0%, rgba(128,128,128,.05) 40%, rgba(128,128,128,.13) 80%); background-size: 300% 100%;
+  animation: m-shimmer 1.3s ease-in-out infinite; }
+.m-skel-row { display: flex; align-items: center; gap: 12px; padding: 14px 12px; background: var(--soft, rgba(128,128,128,.05)); border-radius: 10px; margin: 0 0 8px; }
+.m-skel-row .a { width: 34%; height: 14px; } .m-skel-row .b { width: 52%; height: 10px; margin-top: 8px; }
+.m-skel-row .c { margin-left: auto; width: 52px; height: 30px; border-radius: 8px; }
+@keyframes m-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+/* 「読み込み中…」の文字そのものに光を走らせる */
+.m-shimmer-text { background: linear-gradient(90deg, var(--m-c, currentColor) 0%, var(--m-c, currentColor) 35%, color-mix(in srgb, var(--m-c, currentColor) 30%, transparent) 50%, var(--m-c, currentColor) 65%, var(--m-c, currentColor) 100%);
+  background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: m-shimmer 1.6s linear infinite reverse; }
+
+/* 07 プログレスバー・08 スピナー→チェック（ボタンの中） */
+button.m-busy, button.m-done, button.m-fail { position: relative; color: transparent !important; -webkit-text-fill-color: transparent; pointer-events: none; opacity: 1 !important; }
+button.m-busy > *, button.m-done > *:not(.m-btn-icon), button.m-fail > *:not(.m-btn-icon) { visibility: hidden; }
+button.m-busy::after { content: ""; position: absolute; inset: 0; margin: auto; width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--m-c, #fff) 28%, transparent); border-top-color: var(--m-c, #fff); animation: m-spin 700ms linear infinite; }
+@keyframes m-spin { to { transform: rotate(360deg); } }
+button.m-done { background: var(--m-ok) !important; border-color: var(--m-ok) !important; transition: background-color 200ms; }
+button.m-fail { background: var(--m-err) !important; border-color: var(--m-err) !important; }
+.m-btn-icon { position: absolute; inset: 0; margin: auto; width: 18px; height: 18px; visibility: visible !important; }
+.m-btn-icon path { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 24; stroke-dashoffset: 24; animation: m-draw 380ms var(--m-out) 60ms forwards; }
+@keyframes m-draw { to { stroke-dashoffset: 0; } }
+/* 自前で「保存中…」の文字にしたボタン：文字に光が走る */
+button.m-auto-busy { animation: m-breathe 1.2s ease-in-out infinite; }
+@keyframes m-breathe { 50% { opacity: .62; } }
+
+.m-progress { height: 6px; border-radius: 99px; background: rgba(128,128,128,.18); overflow: hidden; }
+.m-progress > i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--m-accent); transition: width 400ms var(--m-out); }
+.m-progress.indeterminate > i { width: 40%; animation: m-indet 1.1s var(--m-out) infinite; }
+@keyframes m-indet { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+.m-ring { width: 44px; height: 44px; }
+.m-ring circle { fill: none; stroke-width: 4; }
+.m-ring .bg { stroke: rgba(128,128,128,.2); }
+.m-ring .fg { stroke: var(--m-accent); stroke-linecap: round; transform: rotate(-90deg); transform-origin: center; transition: stroke-dashoffset 500ms var(--m-out); }
+
+/* 09 一覧が順に現れる */
+.m-rise { animation: m-rise 520ms var(--m-out) both; }
+@keyframes m-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* 10 画像のぼかし読み込み（アプリ側で付けるとき用） */
+img.m-blur-in { animation: m-blur-in 520ms var(--m-out) both; }
+@keyframes m-blur-in { from { filter: blur(14px); opacity: .3; } to { filter: none; opacity: 1; } }
+
+/* ── 知らせる時 ─────────────────────── */
+/* 11 トースト：下からふわっと出て、アイコンつき */
+.m-toast-wrap { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 84px); display: flex; flex-direction: column;
+  align-items: center; gap: 8px; pointer-events: none; z-index: 2147483001; }
+.m-toast-wrap.top { bottom: auto; top: calc(env(safe-area-inset-top) + 12px); }
+.m-toast { display: flex; align-items: center; gap: 10px; max-width: min(92vw, 460px); padding: 11px 16px 11px 12px; border-radius: 14px;
+  background: rgba(37, 36, 33, .92); color: #fff; font-size: 14px; line-height: 1.45;
+  box-shadow: 0 10px 30px rgba(0,0,0,.18), 0 2px 6px rgba(0,0,0,.12); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  transform: translateY(24px) scale(.96); opacity: 0; transition: transform 420ms var(--m-spring), opacity 260ms var(--m-out); }
+.m-toast-wrap.top .m-toast { transform: translateY(-24px) scale(.96); }
+.m-toast.in, .m-toast-wrap.top .m-toast.in { transform: none; opacity: 1; }
+.m-toast.out { transform: translateY(12px) scale(.98); opacity: 0; transition-duration: 220ms; }
+.m-toast .m-ic { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; }
+.m-toast.ok .m-ic { background: var(--m-ok); }
+.m-toast.error .m-ic { background: var(--m-err); }
+.m-toast.info .m-ic { background: rgba(255,255,255,.18); }
+.m-toast .m-ic svg { width: 14px; height: 14px; }
+.m-toast .m-ic path { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 24; stroke-dashoffset: 24; animation: m-draw 360ms var(--m-out) 160ms forwards; }
+.m-toast.error { animation: m-shake 420ms cubic-bezier(.36,.07,.19,.97) 120ms; }
+
+/* 12 通知バッジ：ぽんと出る */
+.m-badge-pop { animation: m-badge 520ms var(--m-spring) both; }
+@keyframes m-badge { 0% { scale: 0; } 70% { scale: 1.35; } 100% { scale: 1; } }
+
+/* 13 シェイク：間違えたら横に揺れる */
+.m-shake { animation: m-shake 420ms cubic-bezier(.36,.07,.19,.97); }
+@keyframes m-shake {
+  10%, 90% { translate: -2px 0; } 20%, 80% { translate: 4px 0; }
+  30%, 50%, 70% { translate: -7px 0; } 40%, 60% { translate: 7px 0; }
+}
+
+/* 14 チェックの線描き */
+.m-check { display: inline-grid; place-items: center; }
+.m-check svg { width: 100%; height: 100%; }
+.m-check circle, .m-check path { fill: none; stroke: var(--m-ok); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.m-check circle { stroke-dasharray: 76; stroke-dashoffset: 76; animation: m-draw-c 460ms var(--m-out) forwards; }
+.m-check path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: m-draw 340ms var(--m-out) 360ms forwards; }
+@keyframes m-draw-c { to { stroke-dashoffset: 0; } }
+
+/* 15 紙吹雪 */
+.m-confetti { position: fixed; inset: 0; pointer-events: none; z-index: 2147483002; overflow: hidden; }
+.m-confetti i { position: absolute; top: -12px; width: 8px; height: 12px; border-radius: 2px; }
+
+/* ── 入力する時 ─────────────────────── */
+input, select, textarea { transition: border-color 180ms, box-shadow 220ms var(--m-out), background-color 180ms; }
+/* 16 フローティングラベル */
+.m-float { position: relative; margin-top: 14px; display: block; }
+.m-float input { padding: 20px 12px 8px; }
+.m-float > span { position: absolute; left: 13px; top: 15px; color: var(--sub, #787774); font-size: 15px; pointer-events: none;
+  transform-origin: left top; transition: transform 220ms var(--m-out), color 220ms; }
+.m-float input:focus + span, .m-float input:not(:placeholder-shown) + span { transform: translateY(-9px) scale(.75); }
+.m-float input:focus + span { color: var(--m-accent); }
+/* 18 文字数カウンター（maxlength のある欄に自動） */
+.m-count { position: fixed; z-index: 2147483000; pointer-events: none; font: 600 11px/1 -apple-system, BlinkMacSystemFont, sans-serif; padding: 4px 7px; border-radius: 99px;
+  background: rgba(37,36,33,.78); color: #fff; opacity: 0; transform: translateY(4px); transition: opacity 160ms, transform 220ms var(--m-out), background-color 200ms; }
+.m-count.in { opacity: 1; transform: none; }
+.m-count.low { background: var(--m-err); }
+/* 19 数字が変わったとき */
+.m-bump { display: inline-block; animation: m-bump 500ms var(--m-spring); }
+@keyframes m-bump { 40% { translate: 0 -3px; scale: 1.08; color: var(--m-ok); } }
+
+/* ── 画面を切り替える時 ─────────────── */
+dialog[open]::backdrop { animation: m-fade 260ms var(--m-out); }
+@keyframes m-fade { from { opacity: 0; } }
+/* 23 タブの下線・印が滑る */
+.m-tabbar-ghost { position: fixed; z-index: 2147482999; pointer-events: none; border-radius: 99px; background: var(--m-c, var(--m-accent)); }
+/* 21 引っぱって更新 */
+.m-ptr { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 8px); width: 34px; height: 34px; margin-left: -17px; border-radius: 50%;
+  background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.14); display: grid; place-items: center; z-index: 2147483000;
+  transform: translateY(-60px); opacity: 0; pointer-events: none; }
+.m-ptr svg { width: 18px; height: 18px; }
+.m-ptr circle { fill: none; stroke: #37352f; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 44; stroke-dashoffset: 44; }
+.m-ptr.spin svg { animation: m-spin 800ms linear infinite; }
+.m-ptr.back { transition: transform 320ms var(--m-out), opacity 320ms; }
+/* 25 スワイプで削除 */
+.m-swipe { position: relative; overflow: hidden; touch-action: pan-y; }
+.m-swipe-act { position: absolute; top: 0; bottom: 0; right: 0; display: flex; align-items: center; justify-content: flex-end; padding: 0 18px;
+  background: var(--m-err); color: #fff; font-weight: 600; font-size: 14px; }
+.m-swipe-body { position: relative; z-index: 1; background: inherit; will-change: transform; }
+
+/* 縮むヘッダー：スクロールしたら影がつく */
+.m-scrolled { box-shadow: 0 1px 0 rgba(128,128,128,.14), 0 8px 20px -12px rgba(0,0,0,.28) !important; transition: box-shadow 240ms var(--m-out); }
+
+/* ── AIアプリならでは ─────────────────── */
+/* 26 考え中ドット */
+.m-dots { display: inline-flex; gap: 5px; align-items: center; padding: 4px 2px; }
+.m-dots i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .35; animation: m-dot 1.1s ease-in-out infinite; }
+.m-dots i:nth-child(2) { animation-delay: .15s; } .m-dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes m-dot { 0%, 60%, 100% { transform: none; opacity: .35; } 30% { transform: translateY(-5px); opacity: 1; } }
+/* 27 ストリーミング：書いている場所に点滅するカーソル */
+.m-caret::after { content: ""; display: inline-block; width: 2px; height: 1.05em; margin-left: 2px; vertical-align: -.15em; background: currentColor; animation: m-blink 1s steps(1) infinite; }
+@keyframes m-blink { 50% { opacity: 0; } }
+/* 28 コピー完了の印 */
+.m-copied { position: fixed; z-index: 2147483001; pointer-events: none; display: flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 99px;
+  background: var(--m-ok); color: #fff; font: 600 12px/1 -apple-system, BlinkMacSystemFont, sans-serif; box-shadow: 0 6px 16px rgba(0,0,0,.18); }
+.m-copied svg { width: 12px; height: 12px; }
+.m-copied path { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; animation: m-draw 300ms var(--m-out) 80ms forwards; }
+/* 29 音声入力の波形 */
+.m-wave { display: inline-flex; align-items: center; gap: 3px; height: 28px; }
+.m-wave i { width: 3px; height: 4px; border-radius: 3px; background: var(--m-accent); transition: height 90ms linear; }
+/* 30 ファイルのドロップ */
+.m-drop-over { outline: 2px dashed var(--m-accent) !important; outline-offset: 3px; box-shadow: 0 0 0 6px color-mix(in srgb, var(--m-accent) 18%, transparent) !important; transition: box-shadow 200ms, outline-color 200ms; }
+.m-drop-ok { animation: m-drop-ok 700ms var(--m-out); }
+@keyframes m-drop-ok { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--m-ok) 45%, transparent); } 100% { box-shadow: 0 0 0 16px transparent; } }
+
+/* ダークモードへの切り替えを滑らかに（切り替えた瞬間だけ） */
+html.m-theme, html.m-theme *, html.m-theme *::before, html.m-theme *::after {
+  transition: background-color 450ms var(--m-out), color 450ms var(--m-out), border-color 450ms var(--m-out), fill 450ms, stroke 450ms !important;
+}
+
+/* 動きを減らす設定の人・止めたアプリには控えめに */
+@media (prefers-reduced-motion: reduce) {
+  :is([class^="m-"], [class*=" m-"]), :is([class^="m-"], [class*=" m-"])::before, :is([class^="m-"], [class*=" m-"])::after, :is([class^="m-"], [class*=" m-"]) * { animation-duration: 1ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; }
+  :is(button, [role="button"], a, summary):active { scale: none !important; }
+  html.m-theme, html.m-theme * { transition: none !important; }
+  button.m-busy::after, .m-ptr.spin svg, .m-skel, .m-dots i { animation: none !important; }
+  .m-shimmer-text { animation: none !important; -webkit-text-fill-color: currentColor; background: none; }
+}
+html[data-motion="off"] .m-shimmer-text { animation: none; -webkit-text-fill-color: currentColor; background: none; }
