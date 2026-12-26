@@ -32,6 +32,9 @@
   <details id="det"><summary id="sum">開く</summary><p>中身</p></details>
   <div id="own" class="own hidden">自前の動き</div>
   <input id="err">
+  <div id="sw1" style="padding:10px;background:#fff">行</div>
+  <div id="flist"><div>りんご</div><div>みかん</div></div>
+  <div id="rate"></div><div id="otp"></div><div id="rm"><span>消える</span></div>
 </div>
 <dialog id="dlg"><p>シート</p></dialog>
 <div id="toast" popover="manual">トースト</div>
@@ -68,6 +71,21 @@ function ok(name, cond, extra = "") { log.push(`<div class="${cond ? "ok" : "ng"
   reset(); $("sum").click(); await tick(); ok("折り畳みが滑らか", did($("det")) && $("det").open);
   reset(); $("own").classList.remove("hidden"); await tick(); ok("自前の動きがある所には手を出さない", !did($("own")));
   $("err").classList.add("error"); await tick(); ok("エラーの印がついた欄が揺れる", $("err").classList.contains("m-shake"));
+  Motion.swipeRow($("sw1")); await tick(); const act = $("sw1").querySelector(".m-swipe-act");
+  ok("左にずらして削除：最初は赤が見えない", act && getComputedStyle(act).opacity === "0" && $("sw1").style.padding === "0px" && $("sw1").querySelector(".m-swipe-body").style.padding.startsWith("10px"));
+  ok("アイコン", Motion.icon("menu").includes("m-i-menu") && Motion.icons.length >= 20);
+  Motion.rating($("rate"), { value: 2 }); ok("星の評価", $("rate").querySelectorAll(".on").length === 2);
+  let code = ""; Motion.otp($("otp"), { n: 4, onComplete: c => code = c }); const ins = $("otp").querySelectorAll("input"); ins[0].value = "1234"; ins[0].dispatchEvent(new Event("input")); ok("ワンタイムコード", code === "1234");
+  const shown = Motion.filter($("flist"), x => x.textContent.includes("りんご")); await tick(300); ok("しぼり込み", shown === 1 && $("flist").children[1].style.display === "none");
+  await Motion.remove($("rm").firstChild); ok("縮んで消える", !$("rm").children.length);
+  let fl = 0; Motion.flip($("flist"), () => { $("flist").prepend($("flist").lastChild); fl = 1; }); ok("並べ替え（FLIP）", fl === 1);
+  const pr = h => { const d = document.createElement("div"); d.innerHTML = h; document.body.appendChild(d); return d; };
+  const cr = pr("<div>1</div><div>2</div>"); Motion.carousel(cr); ok("カルーセル", !!cr.querySelector(".m-dots-ind") && cr.querySelectorAll(".m-dots-ind i").length === 2);
+  const sl = pr(""); Motion.slideConfirm(sl, () => {}); ok("スワイプで確定", !!sl.querySelector(".m-slide-k"));
+  const bz2 = pr("<button>ログイン</button>").firstChild; const sb = Motion.shrinkBusy(bz2); ok("丸く縮むボタン", bz2.classList.contains("m-shrink")); sb.done();
+  ok("もっとの部品", ["passwordStrength","passwordToggle","searchExpand","slideConfirm","sendFly","doneButton","rating","rangeBubble","tween","otp","scan","splash","carousel","coach","notice","stack","readAll","highlight","track","filter","flip","sortable","remove","mark","expandFrom","morph","flyTo","autosave","reveal","parallax","split","readBar","wipe","spotlight","zoom","flash","bars"].every(k => typeof Motion[k] === "function"));
+  let e2 = null; try { Motion.notice("テスト", { ms: 500 }); await Motion.flyTo($("bz"), $("like")); Motion.autosave(pr("")).saved(); Motion.track(pr(""), 50); Motion.bars(pr(""), [1,2,3]); Motion.split(pr("あいう")); await Motion.wipe(() => {}); } catch (e) { e2 = e; }
+  ok("もっとの部品を呼んでも落ちない", !e2, e2 ? e2.message : "");
   ok("Motion の部品", ["toast","busy","shake","pop","skeleton","rise","enter","bump","roll","countUp","badges","burst","confetti","check","thinking","typewriter","copied","wave","dropzone","ring","longPress","swipeRow","pullToRefresh"].every(k => typeof Motion[k] === "function"));
   let err = null; try { Motion.toast("テスト"); Motion.confetti(); Motion.check(document.createElement("div")); await Motion.typewriter(document.createElement("p"), "あいう", { cps: 200 }); } catch (e) { err = e; }
   ok("部品を呼んでも落ちない", !err, err ? err.message : "");
