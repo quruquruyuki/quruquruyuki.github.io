@@ -150,7 +150,7 @@ input, select, textarea { transition: border-color 180ms, box-shadow 220ms var(-
 .m-float input:focus + span, .m-float input:not(:placeholder-shown) + span { transform: translateY(-9px) scale(.75); }
 .m-float input:focus + span { color: var(--m-accent); }
 /* 18 文字数カウンター（maxlength のある欄に自動） */
-.m-count { position: fixed; z-index: 2147483000; pointer-events: none; font: 600 11px/1 -apple-system, BlinkMacSystemFont, sans-serif; padding: 4px 7px; border-radius: 99px;
+.m-count { position: absolute; z-index: 2147483000; pointer-events: none; font: 600 11px/1 -apple-system, BlinkMacSystemFont, sans-serif; padding: 4px 7px; border-radius: 99px;
   background: rgba(37,36,33,.78); color: #fff; opacity: 0; transform: translateY(4px); transition: opacity 160ms, transform 220ms var(--m-out), background-color 200ms; }
 .m-count.in { opacity: 1; transform: none; }
 .m-count.low { background: var(--m-err); }

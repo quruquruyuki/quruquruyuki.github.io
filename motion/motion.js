@@ -439,10 +439,13 @@
     if (!counter) { counter = document.createElement("div"); counter.className = "m-count"; counter.setAttribute("aria-hidden", "true"); document.body.appendChild(counter); }
     const host = el.closest("dialog[open]") || document.body; if (counter.parentNode !== host) host.appendChild(counter);
     counter.textContent = "残り" + left;
-    counter.classList.toggle("low", left <= 10);
-    const r = el.getBoundingClientRect();
-    counter.style.left = Math.max(4, r.right - counter.offsetWidth - 6) + "px";
-    counter.style.top = r.bottom - counter.offsetHeight - 6 + "px";
+    counter.classList.toggle("low", left <= Math.max(1, Math.min(10, Math.floor(max / 4))));
+    // ページの中に置く（iPhoneでキーボードが出て画面がずれても欄についていく）
+    if (!counter._probe) { counter._probe = document.createElement("span"); counter._probe.setAttribute("aria-hidden", "true"); counter._probe.style.cssText = "position:absolute;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none"; }
+    if (counter._probe.parentNode !== host) host.appendChild(counter._probe);
+    const o = counter._probe.getBoundingClientRect(), r = el.getBoundingClientRect();
+    counter.style.left = Math.max(4, r.right - o.left - counter.offsetWidth - 6) + "px";
+    counter.style.top = r.bottom - o.top - counter.offsetHeight - 6 + "px";
     counter.classList.add("in"); cTarget = el;
   };
   const hideCount = () => { counter?.classList.remove("in"); cTarget = null; };
@@ -450,6 +453,8 @@
   document.addEventListener("input", e => { if (e.target === cTarget || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && document.activeElement === e.target) showCount(e.target); }, true);
   document.addEventListener("focusout", hideCount);
   addEventListener("scroll", () => { if (cTarget) showCount(cTarget); }, { passive: true, capture: true });
+  window.visualViewport?.addEventListener("resize", () => { if (cTarget) showCount(cTarget); });
+  addEventListener("resize", () => { if (cTarget) showCount(cTarget); });
 
   // ヘッダーに影（スクロールしたら）
   let headers = [];

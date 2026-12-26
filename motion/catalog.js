@@ -100,7 +100,7 @@ window.MOTION_CATALOG = (() => {
   add("入力する時", "float", "欄の名前が上に移る", { src: "小技30選・小さな動き16選", html: `<label class="m-float" style="flex:1"><input placeholder=" "><span>メールアドレス</span></label>` });
   add("入力する時", "pwStrength", "パスワードの強さ", { src: "小技30選", html: `<div style="flex:1"><input type="password" placeholder="パスワード"><div class="b"></div></div>`, run: (el, q) => M.passwordStrength(q("input"), q(".b")) });
   add("入力する時", "pwToggle", "パスワード表示切替（目のアイコン）", { src: "起動16選", html: `<div style="flex:1"><input type="password" value="secret123" aria-label="パスワード"></div>`, run: (el, q) => M.passwordToggle(q("input")) });
-  add("入力する時", "count", "残りの文字数（残り10で赤）", { auto: true, src: "小技30選", html: `<input maxlength="14" placeholder="ひとこと（14文字まで）">` });
+  add("入力する時", "count", "残りの文字数（少なくなると赤）", { auto: true, src: "小技30選", html: `<input maxlength="30" placeholder="ひとこと（30文字まで）" style="flex:1;min-width:0">` });
   add("入力する時", "roll", "数字が縦に回って変わる（ステッパー）", { auto: true, src: "小技30選・Tiny Motions", html: `<button class="mi">−</button><span class="num">5</span><button class="pl">＋</button>`,
     run: (el, q) => { let n = 5; q(".pl").onclick = () => { q(".num").textContent = ++n; }; q(".mi").onclick = () => { q(".num").textContent = --n; }; } });
   add("入力する時", "searchExpand", "検索欄が伸びる", { src: "小技30選", html: `<div class="s"></div>`, run: (el, q) => M.searchExpand(q(".s"), { placeholder: "アニメ" }) });
