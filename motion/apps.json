@@ -39,7 +39,14 @@
     "MRoute",
     "Sidekix",
     "MRkit",
-    "Lerno"
+    "Lerno",
+    "Lingrow",
+    "Booklip",
+    "Drafinal",
+    "Finelens",
+    "Pastalk",
+    "Gritlog",
+    "Brewdex"
   ],
   "uses": {
     "busy": [
