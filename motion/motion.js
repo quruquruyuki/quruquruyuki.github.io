@@ -495,12 +495,31 @@
   }
   // 押したボタンが、そのまま待ち状態（押せない状態）になったら中で円を回す。押せるように戻ったら消す
   let lastTap = null, lastTapAt = 0;
-  document.addEventListener("click", e => { const b = e.target?.closest?.("button"); if (b) { lastTap = b; lastTapAt = performance.now(); } }, true);
+  document.addEventListener("click", e => {
+    const b = e.target?.closest?.("button"); if (!b) return;
+    const at = lastTapAt = performance.now(); lastTap = b;
+    // 押せない状態にならないボタンでも、すぐに「保存しました」などの知らせが出たらチェック／×
+    setTimeout(() => {
+      if (b._mWaitAt || (b._mWaited || 0) >= at || b._mApi || b.disabled || skip(b) || /m-busy|m-done|m-fail|m-wait/.test(b.className)) return;
+      const said = recentText.filter(x => x.t >= at && x.toast && !b.contains(x.el)).map(x => x.s);
+      if (said.some(x => NG_TEXT.test(x))) flashResult(b, false);
+      else if (said.some(x => OK_TEXT.test(x))) flashResult(b, true);
+    }, 700);
+  }, true);
   // 最近画面に出た文字（押したあとに「保存しました」「できませんでした」が出たかを見る）
   const recentText = [];
-  function noteText(str) {
+  const TOASTY = /toast|snack|msg|err|status|notice|alert|flash/i;
+  function toastish(el) {
+    for (let i = 0; el && i < 4; i++, el = el.parentElement) {
+      if (el === document.body) return false;
+      if (el.matches?.("[role=status],[role=alert],[aria-live]") || TOASTY.test((el.id || "") + " " + (typeof el.className === "string" ? el.className : ""))) return true;
+      try { const p = cs(el).position; if (p === "fixed" || p === "sticky") return true; } catch {}
+    }
+    return false;
+  }
+  function noteText(str, el) {
     str = (str || "").trim(); if (!str || str.length > 200) return;
-    const now = performance.now(); recentText.push({ t: now, s: str });
+    const now = performance.now(); recentText.push({ t: now, s: str, el, toast: str.length <= 80 && toastish(el) });
     while (recentText.length > 40 || (recentText[0] && now - recentText[0].t > 30000)) recentText.shift();
   }
   const OK_TEXT = /(ました|^完了|[✓✔]\s*$|^[✓✔])/;
@@ -517,7 +536,7 @@
     ic.remove(); btn.classList.remove("m-done", "m-fail"); btn.style.minWidth = "";
   }
   function afterWait(btn) {
-    const since = btn._mWaitAt; btn._mWaitAt = 0;
+    const since = btn._mWaitAt; btn._mWaitAt = 0; if (since) btn._mWaited = performance.now();
     if (!since || btn._mApi) return;
     setTimeout(() => {
       const said = recentText.filter(x => x.t >= since - 50).map(x => x.s);
@@ -721,8 +740,8 @@
     for (const m of list) {
       // 自分（Motion）の部品の変化は数えない
       const t = m.target;
-      if (m.type === "characterData") noteText(t.data);
-      else if (m.type === "childList") for (const n of m.addedNodes) if (n.nodeType === 3 || (isEl(n) && !/(^|\s)m-/.test(n.className || ""))) noteText(n.textContent);
+      if (m.type === "characterData") noteText(t.data, t.parentElement);
+      else if (m.type === "childList") for (const n of m.addedNodes) if (n.nodeType === 3 || (isEl(n) && !/(^|\s)m-/.test(n.className || ""))) noteText(n.textContent, isEl(n) ? n : t);
       if (isEl(t) && typeof t.className === "string" && /(^|\s)m-(ripple|toast|burst|confetti|count|copied|tabbar|ptr|dots|wave)/.test(t.className)) continue;
       if (m.type === "attributes" && m.attributeName === "style" && !(m.oldValue || "").includes("display") && !(m.oldValue || "").includes("visibility")) continue;
       queue.push(m);

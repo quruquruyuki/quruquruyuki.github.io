@@ -71,6 +71,10 @@ function ok(name, cond, extra = "") { log.push(`<div class="${cond ? "ok" : "ng"
     b.onclick = () => { b.disabled = true; setTimeout(() => { msg.textContent = "保存しました"; b.disabled = false; }, 120); }; b.click(); await tick(500); const done = b.classList.contains("m-done");
     b.onclick = () => { b.disabled = true; setTimeout(() => { msg.textContent = "保存できませんでした"; b.disabled = false; }, 120); }; await tick(900); b.click(); await tick(500); const fail = b.classList.contains("m-fail");
     ok("終わったら文字を見てチェック／失敗の×", done && fail); await tick(800); b.remove(); msg.remove(); }
+  { const b = document.createElement("button"); b.textContent = "コピー"; b.style.width = "120px"; document.body.appendChild(b); const t = document.createElement("div"); t.id = "toastX"; document.body.appendChild(t);
+    b.onclick = () => { t.textContent = "コピーしました"; }; b.click(); await tick(900); const done = b.classList.contains("m-done");
+    const c = document.createElement("button"); c.textContent = "次へ"; c.style.width = "120px"; document.body.appendChild(c); c.onclick = () => {}; c.click(); await tick(900);
+    ok("押せない状態にならないボタンも、知らせが出たらチェック（関係ないボタンはそのまま）", done && !c.classList.contains("m-done")); await tick(500); b.remove(); c.remove(); t.remove(); }
   $("req").reportValidity(); $("f").checkValidity(); await tick(); ok("必須の欄が揺れる", $("req").classList.contains("m-shake"));
   const b = Motion.busy($("bz")); await tick(); ok("保存中の回る印", $("bz").classList.contains("m-busy")); b.done(); await tick(); ok("チェックに変わる", $("bz").classList.contains("m-done") && !!$("bz").querySelector(".m-btn-icon"));
   $("like").addEventListener("click", e => { e.currentTarget.setAttribute("aria-pressed", "true"); e.currentTarget.textContent = "♥ 2"; });
