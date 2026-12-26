@@ -397,14 +397,15 @@
     if (!b || off() || skip(b)) return;
     const txt = (b.textContent || "").trim();
     if (txt.length > 14 || !(LIKE.test(txt) || /(^|[-_\s])(like|fav|favorite|star|heart)([-_\s]|$)/i.test(b.className))) return;
-    const before = b.getAttribute("aria-pressed") + "|" + b.className + "|" + txt;
+    const state = x => x.getAttribute("aria-pressed") + "|" + x.className + "|" + (x.textContent || "").trim();
+    const before = state(b), px = e.clientX, py = e.clientY;
     setTimeout(() => {
-      if (!b.isConnected) return;
-      const after = b.getAttribute("aria-pressed") + "|" + b.className + "|" + (b.textContent || "").trim();
-      const nowOn = b.getAttribute("aria-pressed") === "true" || /(^|\s)(on|active|liked|is-on|selected|faved)(\s|$)/.test(b.className) || /[♥❤★⭐💖💗💛]/.test(b.textContent || "");
-      if (after !== before && nowOn) burst(b);
+      let x = b;
+      if (!x.isConnected) { x = document.elementFromPoint(px, py)?.closest?.("button, [role='button']"); if (!x || !LIKE.test(x.textContent || "")) return; }
+      const nowOn = x.getAttribute("aria-pressed") === "true" || /(^|\s)(on|active|liked|is-on|selected|faved)(\s|$)/.test(x.className) || /[♥❤★⭐💖💗💛]/.test(x.textContent || "");
+      if (state(x) !== before && nowOn) burst(x);
     }, 60);
-  });
+  }, true);
 
   // コピーしたら ✓（navigator.clipboard を使うアプリすべて）
   let lastPress = null;
