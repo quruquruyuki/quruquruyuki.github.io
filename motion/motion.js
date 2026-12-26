@@ -487,6 +487,17 @@
     if (on && !el.classList.contains("m-shimmer-text")) { try { el.style.setProperty("--m-c", cs(el).color); } catch {} el.classList.add("m-shimmer-text"); }
     else if (!on && el.classList.contains("m-shimmer-text")) el.classList.remove("m-shimmer-text");
   }
+  // 足された中身から「…中」「…しています」の文字だけを探す（数が多くても軽いように文字だけを見る）
+  function scanLoading(root) {
+    if (!root.querySelectorAll) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let n, seen = 0;
+    while ((n = w.nextNode()) && seen++ < 3000) {
+      const t = n.nodeValue; if (!t || t.length > 60) continue;
+      const el = n.parentElement; if (!el || el === root || el.children.length) continue;
+      if (isLoadingText(t.trim()) || el.classList.contains("m-shimmer-text")) markLoading(el);
+    }
+  }
   const DONE = /(しました|完了|済み|できました|入れました|残しました|送りました|✓|✔)\s*$/;
 
   // 数字が変わったら縦に回る（よく変わるタイマーなどは止める）
@@ -640,7 +651,7 @@
           if (n.tagName === "DIALOG" && n.open) appear(n);
           else if (n.parentElement === document.body && cs(n).position === "fixed") appear(n);
           if (typeof n.className === "string" && BADGE.test(n.className)) badgePop(n);
-          if (budget-- > 0) { markLoading(n); const xs = n.querySelectorAll?.("p, span, div, small, td, li, button") || []; for (let i = 0; i < xs.length && i < 40 && budget > 0; i++, budget--) if (!xs[i].children.length) markLoading(xs[i]); }
+          if (budget-- > 0) { markLoading(n); scanLoading(n); }
         }
       } else if (m.type === "characterData") {
         const el = t.parentElement; if (el && !textChanged.has(el)) textChanged.set(el, m.oldValue || "");
