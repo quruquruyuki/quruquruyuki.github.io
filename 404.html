@@ -6,12 +6,12 @@
 <meta name="robots" content="noindex">
 <title>移動しています…</title>
 <script>
-// 古いURL（/minutes/ など）や小文字で打ったURL（/orbix/ など）を、今のURLへ飛ばす。
+// 古いURL（/minutes/ など）や小文字で打ったURL（/hubit/ など）を、今のURLへ飛ばす。
 // GitHub Pages は、どのリポジトリにも当てはまらないパスのときにこのページを出す。
 // アプリを足したり名前を変えたりしたら、ここにも足す（キーは小文字）。
 var MAP = {
   // 2026-12-25 の名前変更（前のリポジトリ名 → 今のリポジトリ名）
-  "app-settings": "Orbix", "minutes": "Minutes", "quick-note": "Jotion", "mr-schedule": "MRoute",
+  "app-settings": "Hubit", "minutes": "Minutes", "quick-note": "Jotion", "mr-schedule": "MRoute",
   "talk-coach": "Sidekix", "tmr-toolbox": "MRkit", "study": "Lerno", "eikaiwa": "Lingrow",
   "book-clip": "Booklip", "suikou": "Drafinal", "contract-check": "Finelens", "diary": "Pastalk",
   "workout-log": "Gritlog", "sake-wine-log": "Brewdex", "nomikai": "Tipsee", "stock-trader": "Bullsight",
@@ -21,10 +21,12 @@ var MAP = {
   // 2026-12-25 夜：議事録は Logora から Minutes に戻した
   "logora": "Minutes",
   // 2026-12-26：読書アプリは Deepbook から Deepreader に
-  "deepbook": "Deepreader"
+  "deepbook": "Deepreader",
+  // 2026-12-28：共通設定は Orbix から Hubit に
+  "orbix": "Hubit"
 };
 // 今の名前（大文字・小文字の打ち間違いを直す）
-["Orbix","Minutes","Jotion","MRoute","Sidekix","MRkit","Lerno","Lingrow","Booklip","Drafinal","Finelens",
+["Hubit","Minutes","Jotion","MRoute","Sidekix","MRkit","Lerno","Lingrow","Booklip","Drafinal","Finelens",
  "Pastalk","Gritlog","Brewdex","Tipsee","Bullsight","Clipchain","Mindcache","PDFolio","Okuru","House-builder",
  "Payscope","Wakelap","Lenskit","Kampare","Speaktree","Pubsevier","Re-mind","Homeflow","Deepreader"
 ].forEach(function (n) { MAP[n.toLowerCase()] = n; });
@@ -53,12 +55,12 @@ var MAP = {
 <body>
   <h1 id="h">移動しています…</h1>
   <p id="p"></p>
-  <a href="/Orbix/">Orbix を開く</a>
+  <a href="/Hubit/">Hubit を開く</a>
 <script>
   if (window.__notFound) {
     document.title = "ページが見つかりません";
     document.getElementById("h").textContent = "ページが見つかりません";
-    document.getElementById("p").innerHTML = "URLが変わったか、打ち間違いかもしれません。<br>Orbix から全部のアプリを開けます。";
+    document.getElementById("p").innerHTML = "URLが変わったか、打ち間違いかもしれません。<br>Hubit から全部のアプリを開けます。";
   }
 </script>
 </body>
